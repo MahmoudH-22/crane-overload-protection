@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "crane")(type "KiCad")(uri "${KIPRJMOD}/crane.pretty")(options "")(descr "Crane board footprints"))
+)

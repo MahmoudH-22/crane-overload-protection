@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "crane")(type "KiCad")(uri "${KIPRJMOD}/crane.kicad_sym")(options "")(descr "Crane board symbols"))
+)

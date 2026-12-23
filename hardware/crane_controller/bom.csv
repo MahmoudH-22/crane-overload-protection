@@ -1,0 +1,44 @@
+﻿Qty,References,Value,Description,Footprint,Soldered on the PCB
+1,J1,12V IN (battery 12 V 2000 mAh),Screw terminal 2-pin 5.08 mm,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",yes
+1,D1,1N5822,"Schottky diode 3 A 40 V, reverse-polarity protection",Diode_THT:D_DO-201AD_P5.08mm_Vertical_AnodeUp,yes
+1,F1,2 A,Fuse 5 x 20 mm with 2 PCB clips,Fuse:Fuseholder_Clip-5x20mm_Littelfuse_100_Inline_P20.50x4.60mm_D1.30mm_Horizontal,yes
+1,J2,PWR SW (rocker),Screw terminal 2-pin 5.08 mm,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",yes
+1,U6,"LM2596 module, set to 7.5 V",LM2596 buck module 43.18 x 21.08 mm,crane:LM2596_module,yes
+1,J3,E-STOP (NC loop),Screw terminal 2-pin 5.08 mm,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",yes
+1,J34,MOTOR 12V (to L298N),Screw terminal 2-pin 5.08 mm,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",yes
+3,R4 R6 R14,10 kΩ,Resistor 1/4 W,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,yes
+3,R5 R12 R13,4.7 kΩ,Resistor 1/4 W,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,yes
+1,C5,10 µF 16 V,Electrolytic capacitor,Capacitor_THT:CP_Radial_D5.0mm_P2.00mm,yes
+1,J14,TOP LIMIT (NC),Screw terminal 2-pin 5.08 mm,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",yes
+1,J15,TO L298N,Pin header 1x3 2.54 mm,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,yes
+1,U4,L298N module,"L298N module 43 x 43 mm, wired by cables",none,no (wired)
+1,J7,LOAD CELL,Screw terminal 4-pin 5.08 mm,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4-5.08_1x04_P5.08mm_Horizontal",yes
+1,U1,AD620AN,Instrumentation amplifier DIP-8 + socket,Package_DIP:DIP-8_W7.62mm_Socket,yes
+1,RG1,180 Ω,"Resistor 1/4 W, 1 % (gain 275)",Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,yes
+1,R3,16 kΩ,Resistor 1/4 W,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,yes
+1,C3,1 µF film,Film capacitor 5 mm pitch,Capacitor_THT:C_Rect_L7.2mm_W4.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2,yes
+1,U2,LM358,Dual op-amp DIP-8 + socket,Package_DIP:DIP-8_W7.62mm_Socket,yes
+1,R1,2.2 kΩ,Resistor 1/4 W,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,yes
+2,R2 R10,1 kΩ,Resistor 1/4 W,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,yes
+1,C1,100 nF,Ceramic capacitor at U1 pins 7-4,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm,yes
+1,C2,100 nF,Ceramic capacitor at U2 pins 8-4,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm,yes
+1,U3,Arduino Nano (ATmega328P),Arduino Nano + 2 sockets 1x15 2.54 mm,Module:Arduino_Nano,yes
+1,U7,HC-05 on 1x6 socket,HC-05 module (ZS-040) + socket 1x6,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical,yes
+1,R11,2 kΩ,Resistor 1/4 W,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,yes
+1,J17,HC-SR04,JST-XH 4-pin,Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,yes
+1,J18,IR TOP,JST-XH 3-pin,Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,yes
+1,J19,ENCODER,JST-XH 4-pin,Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,yes
+1,J24,SPARE,Pin header 1x5 2.54 mm,Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical,yes
+1,U5,HW-061 module (0x20),"HW-061 PCF8574T I2C module in the panel lid, A0 A1 A2 bridged",none,no (wired)
+1,SW1,LIFT (NO),Panel switch,none,no (wired)
+1,SW2,LOWER (NO),Panel switch,none,no (wired)
+1,SW3,RESET (NO),Panel switch,none,no (wired)
+1,SW4,MODE key,Panel switch,none,no (wired)
+3,R7 R8 R9,330 Ω,"Resistor 1/4 W, in line with the panel LED",none,no (wired)
+1,D2,green,Panel LED,none,no (wired)
+1,D3,amber,Panel LED,none,no (wired)
+1,D4,red,Panel LED,none,no (wired)
+1,J25,PANEL I2C (HW-061),Pin header 1x4 2.54 mm,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,yes
+1,J26,LCD I2C (0x27),Pin header 1x4 2.54 mm,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,yes
+1,J30,STOP (NC),Pin header 1x2 2.54 mm,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,yes
+1,J31,BUZZER module,Pin header 1x3 2.54 mm,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,yes

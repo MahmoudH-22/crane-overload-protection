@@ -40,7 +40,6 @@ The phone app (`app/`, Flutter, Android) shows the crane's readings live and let
 | Hook card | height bar (n/a until the encoder exists) + **IR TOP / IR clear** badge |
 | Go to height | slider + **GO** (tap once; becomes CANCEL while moving) |
 | Under the load | ultrasonic distance, CLEAR / OBJECT BELOW (not fitted yet) |
-| Motor current | amps + sparkline (not fitted yet) |
 | Live chart | weight over the last 30 s |
 | Actions | **RESET**, **TARE**, max-load slider (0.5–1.5 kg) |
 | Bottom bar | **LOWER · STOP · LIFT** (LIFT / LOWER are press-and-hold) |
@@ -75,7 +74,7 @@ List of what the crane reported (OVERLOAD, TOP, TARE, RESET, MAX_CHANGED…), ne
 
 ### 4.1 The physical path
 ```
-Uno D11 ─(divider)─► HC-05 RXD        HC-05 TXD ─► Uno D10        (SoftwareSerial, 9600 baud)
+Uno D9 ─(divider)─► HC-05 RXD         HC-05 TXD ─► Uno D8         (AltSoftSerial, 9600 baud)
 HC-05 ◄═════ Bluetooth Classic (SPP, "serial port profile"), ~10 m ═════► phone
 ```
 To the app, the HC-05 is just a serial port: bytes in, bytes out. Wiring details: `docs/exp/02-hc05-bluetooth.md`.
@@ -115,7 +114,7 @@ Lines with a wrong checksum or bad fields are **dropped** on both sides, so elec
 **A weight reading**
 1. Uno, every 200 ms: `L,123456,0.512,1.50,,,0,IDLE,REMOTE,NONE,,0*3C`
 2. HC-05 → phone, unchanged.
-3. App checks `*3C`, reads kg 0.512, max 1.50, top 0, state IDLE; height / current / ultrasonic are empty → "not fitted".
+3. App checks `*3C`, reads kg 0.512, max 1.50, top 0, state IDLE; height / current / ultrasonic are empty → "not fitted" (current isn't shown at all).
 4. Gauge shows **0.512 kg** (green), Hook card shows **IR clear**, badge **Live**.
 
 **Tapping TARE**

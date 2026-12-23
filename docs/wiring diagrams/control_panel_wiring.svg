@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 1320" width="1700" height="1320">
 <rect width="1700" height="1320" fill="#f7f7f5"/>
 <text x="40" y="52" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="bold" fill="#222" text-anchor="start">Control panel (box lid) → Arduino Uno</text>
-<text x="40" y="84" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#555" text-anchor="start">LCD and PCF8574 expander share the I2C bus (A4 / A5). STOP, buzzer and E-stop sense use their own pins.</text>
+<text x="40" y="84" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#555" text-anchor="start">LCD and HW-061 module (PCF8574T) share the I2C bus (A4 / A5). STOP, buzzer and E-stop sense use their own pins.</text>
 <rect x="60" y="120" width="320" height="920" rx="16" fill="#1f6fa8"/>
 <text x="220.0" y="580.0" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="white" text-anchor="middle">Arduino</text>
 <text x="220.0" y="608.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#dfe6ea" text-anchor="middle">UNO R3</text>
@@ -37,8 +37,8 @@
 <polyline points="380,240 700,240" fill="none" stroke="#e0b000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="430" y="228" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#333" text-anchor="start" paint-order="stroke" stroke="#f7f7f5" stroke-width="6">SCL</text>
 <rect x="700" y="330" width="300" height="480" rx="16" fill="#4e342e"/>
-<text x="850.0" y="370" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="white" text-anchor="middle">PCF8574</text>
-<text x="850.0" y="398" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#dfe6ea" text-anchor="middle">I/O expander 0x20</text>
+<text x="850.0" y="370" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="white" text-anchor="middle">HW-061</text>
+<text x="850.0" y="398" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#dfe6ea" text-anchor="middle">0x20</text>
 <rect x="688" y="388" width="24" height="24" fill="#222"/>
 <text x="722" y="407" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="start">SDA</text>
 <rect x="688" y="448" width="24" height="24" fill="#222"/>
@@ -47,10 +47,12 @@
 <circle cx="620" cy="240" r="8" fill="#222"/>
 <polyline points="560,170 560,400 700,400" fill="none" stroke="#1e88e5" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="620,240 620,460 700,460" fill="none" stroke="#e0b000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="850" y="630" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#d7ccc8" text-anchor="middle">VCC 5V · GND</text>
-<text x="850" y="652" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#d7ccc8" text-anchor="middle">A0–A2 to GND → 0x20</text>
+<text x="720" y="535" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#d7ccc8" text-anchor="start">PCF8574T expander</text>
+<text x="720" y="560" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#d7ccc8" text-anchor="start">VCC 5V · GND</text>
+<text x="720" y="585" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#d7ccc8" text-anchor="start">bridge A0, A1, A2</text>
+<text x="720" y="610" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#d7ccc8" text-anchor="start">(n) = its 16-pin row</text>
 <rect x="988" y="378" width="24" height="24" fill="#222"/>
-<text x="978" y="397" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P0</text>
+<text x="978" y="397" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P0 (4)</text>
 <polyline points="1000,390 1100,390" fill="none" stroke="#777777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="1096" y="382" width="68" height="16" fill="#f7f7f5"/>
 <circle cx="1100" cy="390" r="7" fill="#f7f7f5" stroke="#111" stroke-width="3"/>
@@ -64,7 +66,7 @@
 <line x1="1196" y1="422" x2="1204" y2="422" stroke="#111" stroke-width="4"/>
 <text x="1235" y="396" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="start">LIFT</text>
 <rect x="988" y="438" width="24" height="24" fill="#222"/>
-<text x="978" y="457" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P1</text>
+<text x="978" y="457" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P1 (5)</text>
 <polyline points="1000,450 1100,450" fill="none" stroke="#777777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="1096" y="442" width="68" height="16" fill="#f7f7f5"/>
 <circle cx="1100" cy="450" r="7" fill="#f7f7f5" stroke="#111" stroke-width="3"/>
@@ -78,7 +80,7 @@
 <line x1="1196" y1="482" x2="1204" y2="482" stroke="#111" stroke-width="4"/>
 <text x="1235" y="456" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="start">LOWER</text>
 <rect x="988" y="498" width="24" height="24" fill="#222"/>
-<text x="978" y="517" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P2</text>
+<text x="978" y="517" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P2 (6)</text>
 <polyline points="1000,510 1100,510" fill="none" stroke="#777777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="1096" y="502" width="68" height="16" fill="#f7f7f5"/>
 <circle cx="1100" cy="510" r="7" fill="#f7f7f5" stroke="#111" stroke-width="3"/>
@@ -92,7 +94,7 @@
 <line x1="1196" y1="542" x2="1204" y2="542" stroke="#111" stroke-width="4"/>
 <text x="1235" y="516" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="start">RESET</text>
 <rect x="988" y="558" width="24" height="24" fill="#222"/>
-<text x="978" y="577" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P3</text>
+<text x="978" y="577" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P4 (11)</text>
 <polyline points="1000,570 1100,570" fill="none" stroke="#777777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="1096" y="562" width="68" height="16" fill="#f7f7f5"/>
 <circle cx="1100" cy="570" r="7" fill="#f7f7f5" stroke="#111" stroke-width="3"/>
@@ -106,7 +108,7 @@
 <line x1="1196" y1="602" x2="1204" y2="602" stroke="#111" stroke-width="4"/>
 <text x="1235" y="576" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="start">MODE key: closed = REMOTE, open = LOCAL</text>
 <rect x="988" y="648" width="24" height="24" fill="#222"/>
-<text x="978" y="667" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P4</text>
+<text x="978" y="667" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P5 (12)</text>
 <polyline points="1000,660 1060,660" fill="none" stroke="#777777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="1060.0" y="646.0" width="80" height="28" rx="10" fill="#ead7a6" stroke="#8a6d3b" stroke-width="3"/>
 <text x="1100" y="636" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#5d4037" text-anchor="middle">330 Ω</text>
@@ -115,7 +117,7 @@
 <polyline points="1232,660 1290,660" fill="none" stroke="#777777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1320" y="666" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#222" text-anchor="start">green: ready / link OK</text>
 <rect x="988" y="698" width="24" height="24" fill="#222"/>
-<text x="978" y="717" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P5</text>
+<text x="978" y="717" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P6 (13)</text>
 <polyline points="1000,710 1060,710" fill="none" stroke="#777777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="1060.0" y="696.0" width="80" height="28" rx="10" fill="#ead7a6" stroke="#8a6d3b" stroke-width="3"/>
 <text x="1100" y="686" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#5d4037" text-anchor="middle"></text>
@@ -124,7 +126,7 @@
 <polyline points="1232,710 1290,710" fill="none" stroke="#777777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1320" y="716" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#222" text-anchor="start">amber: moving / near max</text>
 <rect x="988" y="748" width="24" height="24" fill="#222"/>
-<text x="978" y="767" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P6</text>
+<text x="978" y="767" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">P7 (14)</text>
 <polyline points="1000,760 1060,760" fill="none" stroke="#777777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="1060.0" y="746.0" width="80" height="28" rx="10" fill="#ead7a6" stroke="#8a6d3b" stroke-width="3"/>
 <text x="1100" y="736" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#5d4037" text-anchor="middle"></text>
@@ -146,11 +148,11 @@
 <line x1="630" y1="871" x2="630" y2="850" stroke="#111" stroke-width="4"/>
 <text x="630" y="840" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="bold" fill="#222" text-anchor="middle">STOP (NC)</text>
 <text x="630" y="912" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#666" text-anchor="middle">opens when pressed</text>
-<polyline points="660,880 700,880 700,900" fill="none" stroke="#f57c00" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<line x1="700" y1="900" x2="700" y2="918" stroke="#111" stroke-width="4"/>
-<line x1="682" y1="918" x2="718" y2="918" stroke="#111" stroke-width="4"/>
-<line x1="689" y1="925" x2="711" y2="925" stroke="#111" stroke-width="4"/>
-<line x1="696" y1="932" x2="704" y2="932" stroke="#111" stroke-width="4"/>
+<polyline points="660,880 760,880 760,900" fill="none" stroke="#f57c00" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="760" y1="900" x2="760" y2="918" stroke="#111" stroke-width="4"/>
+<line x1="742" y1="918" x2="778" y2="918" stroke="#111" stroke-width="4"/>
+<line x1="749" y1="925" x2="771" y2="925" stroke="#111" stroke-width="4"/>
+<line x1="756" y1="932" x2="764" y2="932" stroke="#111" stroke-width="4"/>
 <polyline points="380,950 760,950" fill="none" stroke="#7b1fa2" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="400" y="938" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#333" text-anchor="start" paint-order="stroke" stroke="#f7f7f5" stroke-width="6">D6 → buzzer I/O</text>
 <rect x="760" y="915" width="200" height="80" rx="16" fill="#37474f"/>
@@ -158,8 +160,8 @@
 <text x="860.0" y="983.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#dfe6ea" text-anchor="middle">active module</text>
 <text x="1060" y="960" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#666" text-anchor="start">VCC 5V · GND · I/O</text>
 <rect x="60" y="1155" width="240" height="90" rx="16" fill="#5d4037"/>
-<text x="180.0" y="1200.0" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="white" text-anchor="middle">12 V supply</text>
-<text x="180.0" y="1228.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#dfe6ea" text-anchor="middle">≥ 2 A</text>
+<text x="180.0" y="1200.0" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="white" text-anchor="middle">12 V battery</text>
+<text x="180.0" y="1228.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#dfe6ea" text-anchor="middle">after D1 + 2 A fuse</text>
 <polyline points="300,1200 1500,1200" fill="none" stroke="#d32f2f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="356" y="1192" width="68" height="16" fill="#f7f7f5"/>
 <circle cx="360" cy="1200" r="7" fill="#f7f7f5" stroke="#111" stroke-width="3"/>
@@ -169,7 +171,7 @@
 <text x="390" y="1232" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#666" text-anchor="middle">whole crane</text>
 <circle cx="470" cy="1200" r="8" fill="#222"/>
 <polyline points="470,1200 470,1280 520,1280" fill="none" stroke="#d32f2f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="530" y="1286" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#d32f2f" text-anchor="start">→ Uno power (barrel jack, or a 12 V → 5 V buck)</text>
+<text x="530" y="1286" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#d32f2f" text-anchor="start">→ LM2596 buck set to 7.5 V → Uno VIN (never 5 V into VIN)</text>
 <rect x="616" y="1192" width="68" height="16" fill="#f7f7f5"/>
 <circle cx="620" cy="1200" r="7" fill="#f7f7f5" stroke="#111" stroke-width="3"/>
 <circle cx="680" cy="1200" r="7" fill="#f7f7f5" stroke="#111" stroke-width="3"/>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1060" width="1600" height="1060">
+<rect width="1600" height="1060" fill="#f7f7f5"/>
+<text x="40" y="52" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="bold" fill="#222" text-anchor="start">HC-05 Bluetooth → Arduino Uno (AltSoftSerial D8 / D9, divider into RXD)</text>
+<text x="40" y="84" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#555" text-anchor="start">The HC-05 only carries the crane_link text lines between the Uno and the phone app (9600 baud). Its RXD is a 3.3 V input, so D9 goes through a divider.</text>
+<rect x="60" y="130" width="320" height="640" rx="16" fill="#1f6fa8"/>
+<text x="220.0" y="450.0" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="white" text-anchor="middle">Arduino</text>
+<text x="220.0" y="478.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#dfe6ea" text-anchor="middle">UNO R3</text>
+<rect x="368" y="288" width="24" height="24" fill="#222"/>
+<text x="358" y="307" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">D9 TX</text>
+<rect x="368" y="388" width="24" height="24" fill="#222"/>
+<text x="358" y="407" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">D8 RX</text>
+<rect x="368" y="488" width="24" height="24" fill="#222"/>
+<text x="358" y="507" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">GND</text>
+<rect x="368" y="588" width="24" height="24" fill="#222"/>
+<text x="358" y="607" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="end">5V</text>
+<text x="220" y="730" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#dfe6ea" text-anchor="middle">AltSoftSerial: pins fixed</text>
+<rect x="1180" y="130" width="320" height="640" rx="16" fill="#1b5e20"/>
+<text x="1340.0" y="450.0" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="white" text-anchor="middle">HC-05</text>
+<text x="1340.0" y="478.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#dfe6ea" text-anchor="middle">ZS-040 · Bluetooth SPP</text>
+<rect x="1168" y="188" width="24" height="24" fill="#222"/>
+<text x="1202" y="207" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="start">STATE</text>
+<rect x="1168" y="288" width="24" height="24" fill="#222"/>
+<text x="1202" y="307" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="start">RXD</text>
+<rect x="1168" y="388" width="24" height="24" fill="#222"/>
+<text x="1202" y="407" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="start">TXD</text>
+<rect x="1168" y="488" width="24" height="24" fill="#222"/>
+<text x="1202" y="507" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="start">GND</text>
+<rect x="1168" y="588" width="24" height="24" fill="#222"/>
+<text x="1202" y="607" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="start">VCC</text>
+<rect x="1168" y="688" width="24" height="24" fill="#222"/>
+<text x="1202" y="707" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="white" text-anchor="start">EN</text>
+<polyline points="1168,200 1110,200" fill="none" stroke="#777777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1100 190 l 20 20 M 1100 210 l 20 -20" stroke="#c62828" stroke-width="4"/>
+<polyline points="1168,700 1110,700" fill="none" stroke="#777777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1100 690 l 20 20 M 1100 710 l 20 -20" stroke="#c62828" stroke-width="4"/>
+<text x="1090" y="206" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#666" text-anchor="end">not connected</text>
+<text x="1090" y="706" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#666" text-anchor="end">not connected (HIGH at power-up = AT mode)</text>
+<polyline points="392,300 1168,300" fill="none" stroke="#f57c00" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="410" y="288" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#333" text-anchor="start" paint-order="stroke" stroke="#f7f7f5" stroke-width="6">D9 → R1 → RXD</text>
+<rect x="575.0" y="286.0" width="90" height="28" rx="10" fill="#ead7a6" stroke="#8a6d3b" stroke-width="3"/>
+<text x="620" y="276" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#5d4037" text-anchor="middle">R1 = 1 kΩ</text>
+<circle cx="820" cy="300" r="8" fill="#222"/>
+<polyline points="820,300 820,190" fill="none" stroke="#777777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="806.0" y="210.0" width="28" height="60" rx="10" fill="#ead7a6" stroke="#8a6d3b" stroke-width="3"/>
+<text x="844" y="246" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#5d4037" text-anchor="start">R2 = 2 kΩ</text>
+<text x="844" y="268" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#666" text-anchor="start">(1 kΩ as built → 2.5 V)</text>
+<line x1="820" y1="190" x2="820" y2="172" stroke="#111" stroke-width="4"/>
+<line x1="802" y1="172" x2="838" y2="172" stroke="#111" stroke-width="4"/>
+<line x1="809" y1="165" x2="831" y2="165" stroke="#111" stroke-width="4"/>
+<line x1="816" y1="158" x2="824" y2="158" stroke="#111" stroke-width="4"/>
+<text x="1000" y="340" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#333" text-anchor="middle">≈ 3.3 V into RXD</text>
+<polyline points="392,400 1168,400" fill="none" stroke="#2e9d48" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="410" y="388" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#333" text-anchor="start" paint-order="stroke" stroke="#f7f7f5" stroke-width="6">D8 ← TXD, direct (3.3 V HIGH, the Uno reads it as HIGH)</text>
+<polyline points="392,500 1168,500" fill="none" stroke="#111111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="410" y="488" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#333" text-anchor="start" paint-order="stroke" stroke="#f7f7f5" stroke-width="6">GND → GND (common)</text>
+<polyline points="392,600 1168,600" fill="none" stroke="#d32f2f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="410" y="588" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#333" text-anchor="start" paint-order="stroke" stroke="#f7f7f5" stroke-width="6">5V → VCC (board has its own 3.3 V regulator)</text>
+<rect x="30" y="830" width="1540" height="200" rx="10" fill="#ffffff" stroke="#d9d9d9" stroke-width="2"/>
+<text x="52" y="864" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#222" text-anchor="start">Notes</text>
+<text x="52" y="896" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#333" text-anchor="start">• D9 → R1 1 kΩ → node → HC-05 RXD, node → R2 2 kΩ → GND: 5 V × 2 / 3 = 3.3 V. Two 1 kΩ (as built) give 2.5 V: works, less margin. Never swap R1 / R2 (1.67 V is too low).</text>
+<text x="52" y="926" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#333" text-anchor="start">• TXD → D8 straight, no resistor. VCC → 5V (label: 3.6–6 V), GND → GND. STATE and EN stay unconnected.</text>
+<text x="52" y="956" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#333" text-anchor="start">• AltSoftSerial (Paul Stoffregen, Library Manager) uses Timer1, so RX = D8 and TX = D9 are fixed. Code: AltSoftSerial bt; bt.begin(9600);</text>
+<text x="52" y="986" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#333" text-anchor="start">• Moved from D10 / D11 (SoftwareSerial) on 20-12-2026: SoftwareSerial blocks interrupts and would lose encoder pulses. D10 is now encoder B, D11 the ultrasonic Echo.</text>
+<text x="52" y="1016" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#333" text-anchor="start">• Pair in Android settings (PIN 1234 or 0000), then in the app: Connect → Crane → pick the HC-05. LED: fast blink = waiting, two blinks every 2 s = connected.</text>
+</svg>

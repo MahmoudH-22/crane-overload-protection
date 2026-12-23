@@ -4,9 +4,15 @@ Run from the repo root:  python "docs/wiring diagrams/source/make_diagrams.py"
 Every diagram uses the same small drawing helpers so they look alike. Pins follow docs/exp/01-overview-power-and-pins.md (full-crane pin map).
 """
 
+import shutil
+import subprocess
+import tempfile
+import time
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent
+BROWSERS = [Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
+            Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")]
 
 # ------------------------------------------------------------------ colours
 RED, BLACK, ORANGE, YELLOW, BLUE, GREEN, WHITE, PURPLE, BROWN, TEAL, GREY = (
@@ -54,9 +60,16 @@ class Svg:
         else:  # bottom
             self.text(x, y - 22, label, 16, "white", bold=True, anchor="middle")
 
-    def wire(self, pts, color, width=6, label=None, at=None, lcolor="#333"):
-        """Draws a polyline wire through pts; label is placed at 'at' (x, y)."""
+    def wire(self, pts, color, width=6, label=None, at=None, lcolor="#333", over=False):
+        """Draws a polyline wire through pts; label is placed at 'at' (x, y).
+
+        over=True first draws a wide background-coloured outline, so where this wire crosses an earlier one the
+        earlier wire shows a gap: the two cross without connecting.
+        """
         d = " ".join(f"{x},{y}" for x, y in pts)
+        if over:
+            self.parts.append(f'<polyline points="{d}" fill="none" stroke="#f7f7f5" stroke-width="{width + 14}" '
+                              f'stroke-linejoin="round"/>')
         self.parts.append(f'<polyline points="{d}" fill="none" stroke="{color}" stroke-width="{width}" '
                           f'stroke-linejoin="round" stroke-linecap="round"/>')
         if label:
@@ -165,130 +178,47 @@ class Svg:
                f'height="{self.h}">\n{body}\n</svg>\n')
         (OUT / name).write_text(svg, encoding="utf-8")
         print("wrote", OUT / name)
+        return OUT / name
+
+    def save_with_png(self, stem, px=3200):
+        """Writes <stem>.svg and renders <stem>.png next to it (px wide).
+
+        @param stem File name without extension.  @param px PNG width in pixels.  @return True if the PNG was written.
+        """
+        svg_path = self.save(stem + ".svg")
+        return render_png(svg_path, OUT / (stem + ".png"), self.w, self.h, px)
 
 
-def motor(with_current_sensor):
-    """Motor + L298N + encoder (+ ACS712 in series with the motor when with_current_sensor)."""
-    title = ("Motor GA25-370 12 V with Hall encoder + L298N" + (" + ACS712 current sensor" if with_current_sensor else "")
-             + " → Arduino Uno")
-    s = Svg(1640, 1240, title, "Arrows marked 5V go to the Uno 5V pin; every ground symbol joins the Uno GND and the "
-                               "12 V supply −. Motor power never comes from the Uno.")
-    mx = 1290 if with_current_sensor else 1210  # motor / encoder x
+def render_png(svg_path, png_path, w, h, px=3200):
+    """Screenshots an SVG with a headless Edge / Chrome, px pixels wide.
 
-    # Uno
-    s.block(60, 120, 320, 780, "Arduino", "UNO R3", UNO_FILL, name_at="middle")
-    uno_pins = {"D5": 300, "D7": 380, "D10": 540, "D2": 700, "D3": 780}
-    if with_current_sensor:
-        uno_pins["A1"] = 180
-    for name, y in uno_pins.items():
-        s.pin(380, y, name, "right")
-    s.pin(380, 860, "GND", "right")
-
-    # L298N
-    s.block(640, 220, 300, 400, "L298N", "H-bridge driver", PART_FILL)
-    for name, y in {"ENA": 300, "IN1": 380, "IN2": 540}.items():
-        s.pin(640, y, name, "left")
-    for name, y in {"OUT1": 300, "OUT2": 540}.items():
-        s.pin(940, y, name, "right")
-    s.pin(720, 620, "+12V", "bottom")
-    s.pin(860, 620, "GND", "bottom")
-    s.text(790, 652, "remove the ENA jumper · leave the 5V terminal unconnected", 14, "#666", anchor="middle")
-
-    # control wires
-    s.wire([(380, 300), (640, 300)], ORANGE, label="D5 → ENA (PWM = speed)", at=(400, 288))
-    s.wire([(380, 380), (640, 380)], YELLOW)
-    s.switch(440, 380, "Top limit switch", nc=True)
-    s.dot(560, 380)
-    s.wire([(560, 380), (560, 410)], GREY, 4)
-    s.resistor(560, 445, "10 kΩ", vertical=True, note="pull-down", size=60)
-    s.wire([(560, 475), (560, 485)], GREY, 4)
-    s.gnd(560, 485)
-    s.wire([(380, 540), (640, 540)], BLUE, label="D10 → IN2", at=(400, 528))
-    s.text(395, 420, "COM–NC", 15, "#333")
-    s.text(395, 440, "D7 → switch → IN1", 15, "#333")
-
-    # 12 V supply chain
-    s.wire([(720, 620), (720, 1040)], RED)
-    s.text(710, 745, "+12 V", 17, RED, bold=True, anchor="end", halo=True)
-    s.parts.append('<rect x="560" y="820" width="270" height="130" rx="10" fill="#fff3e0" stroke="#f57c00" '
-                   'stroke-width="2" stroke-dasharray="8 6"/>')
-    s.text(695, 846, "Power switch + E-stop (NC)", 15, "#e65100", bold=True, anchor="middle")
-    s.text(695, 866, "in series, on the control panel", 14, "#e65100", anchor="middle")
-    s.text(695, 886, "(control_panel_wiring.svg)", 14, "#e65100", anchor="middle")
-    s.switch(690, 925, "", nc=True)
-    s.wire([(860, 620), (860, 1040)], BLACK)
-    s.block(620, 1040, 340, 80, "12 V supply ≥ 2 A", "", "#5d4037", name_at="middle")
-    s.text(705, 1030, "+", 22, RED, bold=True, anchor="middle")
-    s.text(875, 1030, "−", 22, BLACK, bold=True, anchor="middle")
-    s.wire([(380, 860), (470, 860), (470, 990), (860, 990)], BLACK)
-    s.text(480, 1012, "Uno GND ↔ supply − (common ground)", 15, "#333")
-    s.dot(860, 990)
-
-    # motor
-    s.block(mx, 180, 300, 700, "GA25-370 12 V", "gear motor + Hall encoder", PART_FILL)
-    s.pin(mx, 300, "M+ (red)", "left")
-    s.pin(mx, 540, "M− (white)", "left")
-    s.parts.append(f'<line x1="{mx + 20}" y1="620" x2="{mx + 280}" y2="620" stroke="#888" stroke-width="2" stroke-dasharray="6 6"/>')
-    s.text(mx + 150, 650, "encoder board (back of the motor)", 15, "#dfe6ea", anchor="middle")
-    s.wire([(940, 540), (mx, 540)], BLACK, label="OUT2 → M−", at=(980, 528))
-    if with_current_sensor:
-        ax, ay = 1010, 230
-        s.block(ax, ay, 210, 140, "ACS712-5A", "", "#6a1b9a")
-        s.pin(ax, 300, "IP+", "left")
-        s.pin(ax + 210, 300, "IP−", "right")
-        s.wire([(940, 300), (ax, 300)], RED)
-        s.wire([(ax + 210, 300), (mx, 300)], RED)
-        for name, x in {"VCC": ax + 45, "GND": ax + 105, "OUT": ax + 165}.items():
-            s.pin(x, ay + 140, name, "bottom")
-        s.wire([(ax + 45, ay + 152), (ax + 45, ay + 180)], RED, 4)
-        s.text(ax + 45, ay + 200, "5V", 16, RED, bold=True, anchor="middle")
-        s.wire([(ax + 105, ay + 152), (ax + 105, ay + 170)], BLACK, 4)
-        s.gnd(ax + 105, ay + 170)
-        s.wire([(ax + 165, ay + 152), (ax + 165, ay + 220), (ax + 250, ay + 220), (ax + 250, 150),
-                (420, 150), (420, 180), (380, 180)], PURPLE)
-        s.text(560, 140, "ACS712 OUT → A1 (2.5 V at 0 A, ±185 mV per A)", 17, "#333", halo=True)
-        s.text(ax + 105, ay - 14, "in series with the motor (OUT1 → IP+ → IP− → M+)", 14, "#6a1b9a",
-               anchor="middle")
-    else:
-        s.wire([(940, 300), (mx, 300)], RED, label="OUT1 → M+", at=(980, 288))
-    s.text(mx + 150, 910, "Lifts the wrong way? swap M+ and M−", 15, "#666", anchor="middle")
-
-    # encoder
-    s.pin(mx, 700, "C1 / A (yellow)", "left")
-    s.pin(mx, 780, "C2 / B (green)", "left")
-    s.text(mx + 150, 835, "blue → 5V · black → GND", 16, "#dfe6ea", anchor="middle")
-    s.text(mx + 150, 860, "usual colours: check the board label", 14, "#dfe6ea", anchor="middle")
-    s.wire([(mx, 700), (380, 700)], GREEN, label="A → D2 (interrupt)", at=(400, 688))
-    s.wire([(mx, 780), (380, 780)], WHITE, label="B → D3 (interrupt)", at=(400, 768))
-    # A pull-up goes up, B pull-up goes down, so they never cross the other wire
-    s.dot(1040, 700)
-    s.wire([(1040, 700), (1040, 680)], GREY, 4)
-    s.resistor(1040, 650, "4.7 kΩ", vertical=True, size=60)
-    s.vflag(1040, 620)
-    s.dot(1110, 780)
-    s.wire([(1110, 780), (1110, 800)], GREY, 4)
-    s.resistor(1110, 830, "4.7 kΩ", vertical=True, size=60)
-    s.dflag(1110, 860)
-    s.text(1060, 950, "4.7 kΩ pull-ups to 5V (needed if the encoder board has none)", 14, "#666", anchor="middle")
-
-    lines = [
-        "L298N: D5 → ENA (PWM speed), D7 → IN1, D10 → IN2. IN1 HIGH + IN2 LOW = LIFT, IN1 LOW + IN2 HIGH = LOWER, "
-        "both LOW = brake.",
-        "Top limit switch (COM–NC) in the IN1 wire + 10 kΩ pull-down: at the top it opens, IN1 falls LOW and the motor "
-        "cannot lift any more, even if the code is wrong.",
-        "12 V supply → power switch → E-stop (NC) → L298N +12V: pressing the E-stop cuts motor power in hardware.",
-        "Common ground: L298N GND, 12 V supply −, Uno GND and the encoder black wire all connected.",
-        "GA25-370 encoder (on the motor shaft, 11 pulses per motor turn): blue 5V, black GND, yellow C1 → D2, "
-        "green C2 → D3. Pulses per drum turn = 11 × gear ratio.",
-        "D8 / D9 are kept for the HC-05 on AltSoftSerial: the fast encoder pulses would be lost with SoftwareSerial.",
-    ]
-    if with_current_sensor:
-        lines.append("ACS712-5A in series with motor lead M+: VCC 5V, GND, OUT → A1. Jam = current above the "
-                     "threshold for 0.3 s while driving.")
-    s.h = 1150 + 70 + 30 * len(lines)
-    s.parts[0] = f'<rect width="{s.w}" height="{s.h}" fill="#f7f7f5"/>'
-    s.notes(1150, lines)
-    s.save("motor_l298n_acs712_wiring_with_current_sensor.svg" if with_current_sensor else "motor_l298n_wiring.svg")
+    @param svg_path SVG file.  @param png_path Output PNG.  @param w, h SVG size (viewBox units).
+    @param px Output width in pixels.  @return True if a PNG was written.
+    """
+    browser = next((b for b in BROWSERS if b.exists()), None)
+    if browser is None:
+        print("no Edge / Chrome found: PNG not rendered")
+        return False
+    work = Path(tempfile.mkdtemp(prefix="diagram-render-"))  # own profile + output on C: (the browser may not
+    html = work / "render.html"                                # be allowed to write to other drives)
+    html.write_text(f'<html><body style="margin:0;background:#f7f7f5"><img src="{Path(svg_path).resolve().as_uri()}" '
+                    f'width="{w}" height="{h}"></body></html>', encoding="utf-8")
+    shot = work / "shot.png"
+    subprocess.run([str(browser), "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                    f"--user-data-dir={work / 'profile'}", f"--force-device-scale-factor={px / w:.4f}",
+                    f"--window-size={w},{h}", f"--screenshot={shot}", html.as_uri()],
+                   check=True, capture_output=True, timeout=120)
+    for _ in range(50):  # the browser can return before the file is flushed
+        if shot.exists() and shot.stat().st_size > 0:
+            break
+        time.sleep(0.2)
+    if not shot.exists():
+        print("browser wrote no screenshot: PNG not rendered")
+        return False
+    shutil.copyfile(shot, png_path)
+    shutil.rmtree(work, ignore_errors=True)
+    print("wrote", png_path)
+    return True
 
 
 def ultrasonic():
@@ -347,13 +277,13 @@ def ultrasonic():
         "does not change the reading as the hook moves.",
         "Keep the wires twisted / in one sheath, away from the motor wires.",
     ])
-    s.save("ultrasonic_hcsr04_wiring.svg")
+    return s
 
 
 def panel():
-    """Control panel: LCD + PCF8574 (buttons, key, LEDs) on I2C, STOP, buzzer, E-stop + power switch."""
+    """Control panel: LCD + HW-061 PCF8574 module (buttons, key, LEDs) on I2C, STOP, buzzer, E-stop + power switch."""
     s = Svg(1700, 1320, "Control panel (box lid) → Arduino Uno",
-            "LCD and PCF8574 expander share the I2C bus (A4 / A5). STOP, buzzer and E-stop sense use their own pins.")
+            "LCD and HW-061 module (PCF8574T) share the I2C bus (A4 / A5). STOP, buzzer and E-stop sense use their own pins.")
     s.block(60, 120, 320, 920, "Arduino", "UNO R3", UNO_FILL, name_at="middle")
     for name, y in {"A4 SDA": 170, "A5 SCL": 240, "D12": 880, "D6": 950, "A3": 1010}.items():
         s.pin(380, y, name, "right")
@@ -372,17 +302,19 @@ def panel():
 
     # PCF8574
     px, py = 700, 330
-    s.block(px, py, 300, 480, "PCF8574", "I/O expander 0x20", "#4e342e")
+    s.block(px, py, 300, 480, "HW-061", "0x20", "#4e342e")
     s.pin(px, py + 70, "SDA", "left")
     s.pin(px, py + 130, "SCL", "left")
     s.dot(560, 170)
     s.dot(620, 240)
     s.wire([(560, 170), (560, py + 70), (px, py + 70)], BLUE)
     s.wire([(620, 240), (620, py + 130), (px, py + 130)], YELLOW)
-    s.text(px + 150, py + 300, "VCC 5V · GND", 15, "#d7ccc8", anchor="middle")
-    s.text(px + 150, py + 322, "A0–A2 to GND → 0x20", 15, "#d7ccc8", anchor="middle")
+    s.text(px + 20, py + 205, "PCF8574T expander", 15, "#d7ccc8")
+    s.text(px + 20, py + 230, "VCC 5V · GND", 15, "#d7ccc8")
+    s.text(px + 20, py + 255, "bridge A0, A1, A2", 15, "#d7ccc8")
+    s.text(px + 20, py + 280, "(n) = its 16-pin row", 15, "#d7ccc8")
 
-    rows = [("P0", "LIFT"), ("P1", "LOWER"), ("P2", "RESET"), ("P3", "MODE key: closed = REMOTE, open = LOCAL")]
+    rows = [("P0 (4)", "LIFT"), ("P1 (5)", "LOWER"), ("P2 (6)", "RESET"), ("P4 (11)", "MODE key: closed = REMOTE, open = LOCAL")]
     for i, (pn, name) in enumerate(rows):
         y = py + 60 + 60 * i
         s.pin(px + 300, y, pn, "right")
@@ -392,8 +324,8 @@ def panel():
         s.gnd(1200, y)
         s.text(1235, y + 6, name, 16, "#222", bold=True)
 
-    leds = [("P4", GREEN, "green: ready / link OK"), ("P5", "#ffb300", "amber: moving / near max"),
-            ("P6", RED, "red: OVERLOAD / JAM / E-STOP")]
+    leds = [("P5 (12)", GREEN, "green: ready / link OK"), ("P6 (13)", "#ffb300", "amber: moving / near max"),
+            ("P7 (14)", RED, "red: OVERLOAD / JAM / E-STOP")]
     for i, (pn, col, label) in enumerate(leds):
         y = py + 330 + 50 * i
         s.pin(px + 300, y, pn, "right")
@@ -410,8 +342,8 @@ def panel():
     # STOP button on D12
     s.wire([(380, 880), (600, 880)], ORANGE, label="D12 (INPUT_PULLUP)", at=(400, 868))
     s.switch(600, 880, "STOP (NC)", "opens when pressed", nc=True)
-    s.wire([(660, 880), (700, 880), (700, 900)], ORANGE)
-    s.gnd(700, 900)
+    s.wire([(660, 880), (760, 880), (760, 900)], ORANGE)
+    s.gnd(760, 900)
 
     # Buzzer
     s.wire([(380, 950), (760, 950)], PURPLE, label="D6 → buzzer I/O", at=(400, 938))
@@ -420,12 +352,12 @@ def panel():
 
     # E-stop + power switch + divider (divider above the 12 V line, so the A3 wire never crosses it)
     ey = 1200
-    s.block(60, ey - 45, 240, 90, "12 V supply", "≥ 2 A", "#5d4037", name_at="middle")
+    s.block(60, ey - 45, 240, 90, "12 V battery", "after D1 + 2 A fuse", "#5d4037", name_at="middle")
     s.wire([(300, ey), (1500, ey)], RED)
     s.switch(360, ey, "Power switch", "whole crane")
     s.dot(470, ey)
     s.wire([(470, ey), (470, ey + 80), (520, ey + 80)], RED, 4)
-    s.text(530, ey + 86, "→ Uno power (barrel jack, or a 12 V → 5 V buck)", 15, RED)
+    s.text(530, ey + 86, "→ LM2596 buck set to 7.5 V → Uno VIN (never 5 V into VIN)", 15, RED)
     s.switch(620, ey, "E-STOP (NC)", "mushroom, latching", nc=True)
     s.text(1100, ey - 14, "→ L298N +12V (motor power only)", 17, RED, bold=True, halo=True)
     dx = 1000
@@ -440,11 +372,9 @@ def panel():
     s.gnd_up(dx, ey - 200)
     s.wire([(380, 1010), (420, 1010), (420, ey - 110), (dx, ey - 110)], TEAL)
     s.text(440, ey - 120, "A3 ← 3.8 V = E-stop released · 0 V = pressed (or wire broken)", 16, "#333", halo=True)
-    s.save("control_panel_wiring.svg")
+    return s
 
 
 if __name__ == "__main__":
-    motor(False)
-    motor(True)
-    ultrasonic()
-    panel()
+    ultrasonic().save_with_png("ultrasonic_hcsr04_wiring")
+    panel().save_with_png("control_panel_wiring")

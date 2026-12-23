@@ -1,11 +1,15 @@
-# Load cell + AD620 amplifier ↔ Arduino Uno A0
+# Load cell + AD620 amplifier ↔ Arduino Uno A1
 
-This circuit weighs the load on the hook. It is the crane's **analog sensor with signal conditioning**: the load cell gives a signal of only a few millivolts, the AD620 amplifies it ~275×, an LM358 provides a stable reference so the signal sits in the middle of the usable range, and an RC filter removes noise before the Uno's ADC reads it on **A0**.
+This circuit weighs the load on the hook. It is the crane's **analog sensor with signal conditioning**: the load cell gives a signal of only a few millivolts, the AD620 amplifies it ~275×, an LM358 provides a stable reference so the signal sits in the middle of the usable range, and an RC filter removes noise before the Uno's ADC reads it on **A1**.
+
+> **A1 since 20-12-2026** (it was A0 in milestone 1; A0 is now a spare). Move the wire from the 16 kΩ / 1 µF point to A1. The calibration in EEPROM stays valid.
 
 ![Load cell wiring](<../wiring diagrams/load-cell-AD620-wiring.png>)
 
+> The picture still shows **A0**; the filter output now goes to **A1**.
+
 ```
-Load cell ──► AD620 (gain 275) ──► 16 kΩ ──┬──► A0
+Load cell ──► AD620 (gain 275) ──► 16 kΩ ──┬──► A1
  (bridge)          ▲ REF                     │
                    │                       1 µF
             LM358 follower                   │
@@ -49,7 +53,7 @@ An instrumentation amplifier amplifies the **difference** between its two inputs
 | 3 | +IN | load cell **green** | |
 | 4 | −Vs | **GND** | single 5 V supply |
 | 5 | REF | **1.56 V** from the LM358 | sets the output when the load is 0 (see section 3) |
-| 6 | OUT | **16 kΩ** → A0 | the amplified signal |
+| 6 | OUT | **16 kΩ** → A1 | the amplified signal |
 | 7 | +Vs | **5V**, with **100 nF** from pin 7 to pin 4 right at the chip | supply + local decoupling |
 
 **Gain:** `G = 1 + 49.4 kΩ / RG = 1 + 49400 / 180 = 275.4`
@@ -79,7 +83,7 @@ V = 5 V × 1 kΩ / (2.2 kΩ + 1 kΩ) = 5 / 3.2 = 1.5625 V
 
 | LM358 pin | Connects to | Why |
 |---|---|---|
-| 8 | **5V** | supply |
+| 8 | **5V**, with **100 nF** from pin 8 to pin 4 right at the chip | supply + local decoupling (same reason as the AD620's) |
 | 4 | **GND** | |
 | 3 (+IN A) | divider middle point (1.56 V) | input of the follower |
 | 2 (−IN A) | joined to pin 1 | 100 % feedback = follower (gain 1) |
@@ -89,7 +93,7 @@ V = 5 V × 1 kΩ / (2.2 kΩ + 1 kΩ) = 5 / 3.2 = 1.5625 V
 
 ---
 
-## 4. RC low-pass filter: 16 kΩ + 1 µF → A0
+## 4. RC low-pass filter: 16 kΩ + 1 µF → A1
 
 ```
 f_c = 1 / (2π × R × C) = 1 / (2π × 16 000 × 0.000 001) ≈ 10 Hz
@@ -97,7 +101,7 @@ f_c = 1 / (2π × R × C) = 1 / (2π × 16 000 × 0.000 001) ≈ 10 Hz
 - The weight changes slowly (a load swinging on the hook is a few Hz at most), so everything above ~10 Hz is **noise**: mains 50 Hz hum picked up by the wires, motor noise later, switching noise from the Uno. The filter removes it.
 - It is also the **anti-aliasing** filter for the ADC.
 - The 1 µF capacitor acts as a charge reservoir for the ADC's sampling capacitor, so the 16 kΩ resistance (above the 10 kΩ the ATmega datasheet recommends) doesn't cause sampling errors.
-- The 16 kΩ also limits the current into A0 if anything goes wrong.
+- The 16 kΩ also limits the current into A1 if anything goes wrong.
 
 The firmware filters further: 64 readings averaged (~7 ms) and an exponential filter (α = 0.2).
 
@@ -105,7 +109,7 @@ The firmware filters further: 64 readings averaged (~7 ms) and an exponential fi
 
 ---
 
-## 5. Arduino A0 and the numbers in the firmware
+## 5. Arduino A1 and the numbers in the firmware
 
 | Quantity | Value |
 |---|---|
@@ -128,13 +132,13 @@ The firmware filters further: 64 readings averaged (~7 ms) and an exponential fi
 | Green and white, empty | both ≈ 2.5 V, within a few mV of each other |
 | LM358 pin 3 (divider) and pin 1 | ≈ 1.56 V on both |
 | AD620 pin 5 (REF) | ≈ 1.56 V |
-| AD620 pin 6 / A0, empty | ≈ 1.5 – 1.7 V |
-| A0 with 1 kg | ≈ +0.28 V more (1 mV/V cell) or +0.55 V (2 mV/V) |
+| AD620 pin 6 / A1, empty | ≈ 1.5 – 1.7 V |
+| A1 with 1 kg | ≈ +0.28 V more (1 mV/V cell) or +0.55 V (2 mV/V) |
 
 | Problem | Likely cause |
 |---|---|
-| A0 stuck ≈ 1.2 V or lower | REF missing (check LM358, divider), or green / white swapped |
-| A0 stuck ≈ 3.8 V | input wire loose (an open input drifts to the rail), RG missing |
+| A1 stuck ≈ 1.2 V or lower | REF missing (check LM358, divider), or green / white swapped |
+| A1 stuck ≈ 3.8 V | input wire loose (an open input drifts to the rail), RG missing |
 | Weight negative when loaded | green / white swapped → swap, `t` |
 | Weight jumps | loose breadboard wire, missing 100 nF, long unshielded cell wires |
 | Reading drifts slowly for a few minutes after power-up | normal warm-up of the bridge; tare after ~2 min |

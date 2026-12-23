@@ -2,6 +2,8 @@
 
 The IR sensor tells the Uno when the hook has reached the **top of its travel**. When it triggers, the crane state becomes **TOP**, a TOP event is sent to the app, and lifting is not allowed (the app greys out LIFT; with the motor fitted the Uno will stop it). It is an **ON/OFF (digital) sensor**.
 
+![IR top sensor wiring](<../wiring diagrams/ir_top_sensor_wiring.png>)
+
 ---
 
 ## The module (FC-51 style IR obstacle sensor)
@@ -26,27 +28,27 @@ Output logic: **nothing in front → OUT HIGH**, **object in front → OUT LOW**
 |---|---|---|
 | **VCC** | Uno **5V** (breadboard + rail) | the module works from 3.3 – 5 V; 5 V gives the strongest IR LED and range |
 | **GND** | Uno **GND** (breadboard − rail) | common reference with the Uno |
-| **OUT** | Uno **D2** | digital input, read with `digitalRead()` |
+| **OUT** | Uno **A2** | used as a digital input, read with `digitalRead()` |
 
 ```
             ┌──────────────┐
   5V  ──────┤ VCC          │
   GND ──────┤ GND   FC-51  │   ))) IR ───► hook / flag at the top
-  D2  ──────┤ OUT          │
+  A2  ──────┤ OUT          │
             └──────────────┘
 ```
 
-In the code (`config.h`): `PIN_IR = 2`, `PIN_IR_LED = 13`; `ir_sensor.cpp` reads it.
+In the code (`config.h`): `PIN_IR = A2`, `PIN_IR_LED = 13`; `ir_sensor.cpp` reads it.
 
 ---
 
 ## Why it is wired and coded this way
 
-### 1. Direct wire to D2, no resistor
+### 1. Direct wire to A2, no resistor
 OUT is already a clean 0 V / 5 V logic signal from the LM393 with its own pull-up, so it can go straight to a digital pin. The pin is set as a plain `INPUT` (no internal pull-up needed, the module has one).
 
-### 2. Why D2 (and why it will move)
-D2 was the free digital pin used in milestone 1. **D2 and D3 are the Uno's only external-interrupt pins**, and the hook-height **encoder will need them** (it produces fast pulses that must not be missed). When the encoder is fitted, move IR OUT to **A2**: the analog pins also work as normal digital inputs, and the IR signal is slow, so it doesn't need an interrupt. Only `PIN_IR` in `config.h` changes.
+### 2. Why A2 (it was D2 until 20-12-2026)
+Milestone 1 used D2. In the full-crane pin map (Simscuit design) D2 drives the L298N, so the IR moved to **A2**: the analog pins also work as normal digital inputs, and the IR signal is slow, so it needs no interrupt. **Move the OUT wire from D2 to A2**; the firmware already reads A2 (`PIN_IR` in `config.h`).
 
 ### 3. Active LOW → "detected" in software
 `ir_sensor.cpp` treats `digitalRead(PIN_IR) == LOW` as **detected**. If a different module gives HIGH when it detects, only that comparison needs flipping.
@@ -81,6 +83,6 @@ The Uno has one 5 V pin and the HC-05, IR module and load-cell circuit all need 
 | Problem | Likely cause |
 |---|---|
 | Power LED off | VCC / GND not connected |
-| Obstacle LED works, Uno always "clear" | OUT not on D2, or no common GND |
+| Obstacle LED works, Uno always "clear" | OUT not on A2, or no common GND |
 | Always "TOP" | range too long, sees the table / wall, sunlight → turn the pot anticlockwise, shade it |
 | Reversed (TOP when clear) | module is active HIGH → flip the comparison in `ir_sensor.cpp` |

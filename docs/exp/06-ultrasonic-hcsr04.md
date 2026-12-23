@@ -2,7 +2,7 @@
 
 The HC-SR04 hangs **under the basket, pointing down**. It measures the distance from the basket's bottom to whatever is below it. If that distance is clearly shorter than the hook height says it should be, **something is under the load**, and the Uno refuses to lower onto it.
 
-![Ultrasonic wiring](<../wiring diagrams/ultrasonic_hcsr04_wiring.svg>)
+![Ultrasonic wiring](<../wiring diagrams/ultrasonic_hcsr04_wiring.png>)
 
 ---
 
@@ -46,7 +46,7 @@ distance [mm] = echo time [µs] × 0.343 / 2  ≈  echo time [µs] / 5.83
 The HC-SR04 is a 5 V module and the Uno is 5 V, so Trig and Echo connect directly.
 
 ### Why D4 and D11
-Those were left after the motor driver (D5, D7, D10), the encoder (D2, D3) and the HC-05 (D8, D9 on AltSoftSerial in the full crane) got their pins. Neither the trigger nor the echo needs a PWM or interrupt pin, though D11 can be used with a pin-change interrupt (see the timing note).
+Those were left after the motor driver (D2, D3, D5), the encoder (D7, D10) and the HC-05 (D8, D9 on AltSoftSerial) got their pins. Neither the trigger nor the echo needs a PWM or interrupt pin, though D11 can be used with a pin-change interrupt (see the timing note).
 
 ### Timing: keep the 50 ms loop fast
 - Waiting for an echo blocks the program. Use a **timeout of ~6 ms** (≈ 1 m): the full crane travel needs only 2 ms, and a missing echo then costs at most 6 ms, not 25.
@@ -73,5 +73,5 @@ The basket hangs from the load cell, so **the sensor (~9 g) and whatever cable h
 | Hand 10 cm below the sensor | `us` ≈ 100 mm in the app's "Under the load" card |
 | Basket hanging over the empty table at h = 200 mm | `us` ≈ 200 mm, CLEAR |
 | Box 80 mm tall under the basket | `us` ≈ 120 mm, OBJECT BELOW, LOWER disabled |
-| `us` jumps around | cable loose, sensor tilted, measuring while SoftwareSerial receives → use the median |
+| `us` jumps around | cable loose, sensor tilted, measuring while the encoder / serial interrupts run → use the median |
 | Weight changes as the hook moves | the cable is hanging from the hook: clip it above the load cell |

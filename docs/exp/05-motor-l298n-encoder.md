@@ -1,13 +1,12 @@
-# Motor GA25-370 (with Hall encoder) + L298N driver (with and without the ACS712)
+# Motor GA25-370 (with Hall encoder) + L298N driver
 
-The hoist motor winds the rope on the drum to lift and lower the basket. The Uno can't power a motor directly (a pin gives 20 mA; the motor needs up to ~1–2 A at 12 V), so an **L298N H-bridge** switches the 12 V supply to the motor under the Uno's control. The motor's **built-in Hall encoder** counts how far it turned, which gives the hook height. The optional **ACS712** measures the motor current to detect a jammed motor.
+The hoist motor winds the rope on the drum to lift and lower the basket. The Uno can't power a motor directly (a pin gives 20 mA; the motor needs up to ~1–2 A at 12 V), so an **L298N H-bridge** switches the 12 V supply to the motor under the Uno's control. The motor's **built-in Hall encoder** counts how far it turned, which gives the hook height. A jammed motor is detected from the encoder (driven but not counting); there is no current sensor.
 
 | Diagram | When |
 |---|---|
-| ![Motor without current sensor](<../wiring diagrams/motor_l298n_wiring.svg>) | motor + encoder + driver only (no jam detection) |
-| ![Motor with ACS712](<../wiring diagrams/motor_l298n_acs712_wiring_with_current_sensor.svg>) | full version: + ACS712 in series with the motor (jam detection) |
+| ![Motor and motor power](<../wiring diagrams/motor-power-L298N-wiring.png>) | **build from this one:** motor, encoder and driver with the whole power path (fuse, power switch, E-stop, LM2596 → VIN, star ground, E-stop sense on A3). Source: `source/make_motor_power.py` |
 
-Parts: **25GA370 12 V, 45 : 1 (≈ 130 rpm) gear motor with Hall encoder** (`docs/datasheets/GA25-370 motor datasheet.pdf`), L298N module, roller limit switch at the top, ACS712-5A. Mechanical design: `mechanical/design/crane-structure-3d.html`.
+Parts: **25GA370 12 V, 45 : 1 (≈ 130 rpm) gear motor with Hall encoder** (`docs/datasheets/GA25-370 motor datasheet.pdf`), L298N module, roller limit switch at the top. Mechanical design: `mechanical/design/crane-structure-3d.html`.
 
 ---
 
@@ -18,12 +17,12 @@ The encoder is a small board on the back of the motor with one 6-pin connector. 
 
 | Wire (usual colour) | Label | Connects to | Why |
 |---|---|---|---|
-| Red | M1 / M+ | L298N **OUT1** (through the ACS712 in the full version) | motor power |
+| Red | M1 / M+ | L298N **OUT1** | motor power |
 | White | M2 / M− | L298N **OUT2** | motor power |
 | Blue | VCC | Uno **5V** | encoder supply (3.3–5 V) |
 | Black | GND | Uno **GND** | encoder ground |
-| Yellow | C1 / A | Uno **D2** (+ 4.7 kΩ pull-up to 5V if needed) | pulse channel A, interrupt pin |
-| Green | C2 / B | Uno **D3** (+ 4.7 kΩ pull-up to 5V if needed) | pulse channel B, tells the direction |
+| Yellow | C1 / A | Uno **D7** + 4.7 kΩ pull-up to 5V | pulse channel A (pin-change interrupt) |
+| Green | C2 / B | Uno **D10** + 4.7 kΩ pull-up to 5V | pulse channel B, tells the direction |
 
 > Never put 12 V on VCC / GND / C1 / C2: only M1 / M2 take motor power.
 
@@ -31,9 +30,11 @@ The encoder is a small board on the back of the motor with one 6-pin connector. 
 
 | Uno | L298N | Why |
 |---|---|---|
-| **D5** (PWM) | **ENA** | speed: PWM duty 0–255 = 0–100 % of the 12 V. **Remove the ENA jumper**, otherwise the motor always runs at full speed |
-| **D7** → top limit switch (COM → NC) → | **IN1** | direction bit 1; the limit switch is in this wire (section 3) |
-| **D10** | **IN2** | direction bit 2 (D8 / D9 are kept for the HC-05, section 5) |
+| **D5** (PWM) | **ENA** | speed: PWM duty 0–255 = 0–100 % of the 12 V. **Remove the ENA jumper**, otherwise the motor always runs at full speed. **10 kΩ from ENA to GND (R14)** keeps the motor off while the Uno resets |
+| **D3** → top limit switch (COM → NC) → | **IN1** | direction bit 1 (LIFT); the limit switch is in this wire (section 3) |
+| **D2** | **IN2** | direction bit 2 (LOWER) |
+
+> Pins from the team's Simscuit design (20-12-2026), with one change: the file has **ENA on D2 and IN2 on D5**. D2 has no PWM (`analogWrite` there is only fully on or off), so the speed ramp can't work; swap the two wires so ENA is on **D5**.
 | **GND** | **GND** | common reference for the logic levels |
 
 | IN1 | IN2 | ENA | Motor |
@@ -47,18 +48,10 @@ The encoder is a small board on the back of the motor with one 6-pin connector. 
 
 | L298N | Connects to | Why |
 |---|---|---|
-| +12V | 12 V supply **+**, after the **power switch** and the **E-stop (NC)** | motor power; the E-stop cuts it in hardware |
+| +12V | 12 V battery **+**, after **D1 1N5822**, the **2 A fuse**, the **power switch** and the **E-stop (NC)** | motor power; the E-stop cuts it in hardware |
 | GND | 12 V supply **−** and Uno GND | one common ground |
 | 5V terminal | **not connected** | the L298N's own regulator output; never tie it to the Uno's 5 V |
 | 5V-EN jumper | **leave on** | the L298N makes its own 5 V logic supply from the 12 V |
-
-### ACS712-5A (full version only)
-
-| ACS712 | Connects to | Why |
-|---|---|---|
-| IP+ / IP− (screw terminals) | **in series** in the motor lead: OUT1 → IP+ → IP− → M1 | all motor current flows through the sensor |
-| VCC / GND | 5V / GND | |
-| OUT | **A1** | analog voltage proportional to the current |
 
 ---
 
@@ -113,14 +106,14 @@ The current mechanical design is the interactive model `mechanical/design/crane-
 The IR sensor reports the top position to the Uno (software stop). The **roller limit switch** is a second, independent stop that works **even if the code is wrong**:
 
 ```
-D7 ──○ COM    NC ○──●── IN1
+D3 ──○ COM    NC ○──●── IN1
                     │
                   10 kΩ  (pull-down)
                     │
                    GND
 ```
 
-- Normally closed: D7 drives IN1.
+- Normally closed: D3 drives IN1.
 - At the top the hook plate presses the roller, the switch **opens**, and the 10 kΩ pulls IN1 **LOW**. Lifting needs IN1 HIGH, so the motor can't lift any more; **lowering (IN1 LOW, IN2 HIGH) still works**.
 - A broken switch wire also leaves IN1 LOW: lifting stops (fail-safe).
 - If LIFT turns the wrong way, swap **M1 / M2**, never IN1 / IN2, otherwise the switch would block the wrong direction.
@@ -145,50 +138,45 @@ B  _|‾|_|‾|_|‾       lowering: A rises while B is HIGH
 
   Both are far finer than needed (the GOTO tolerance is 3 mm), so ×1 is enough and lighter for the Uno.
 - **Pulse rate:** the motor shaft turns at ≈ 5 850 rpm, so A gives ≈ **1 kHz** (×4 counting: ≈ 4 kHz) while moving. Fine for an interrupt, but see section 5.
-- **Why D2 / D3:** the Uno's only two external-interrupt pins. Each edge runs a tiny routine that adds or subtracts 1, so no pulse is missed while the loop is busy. That's why the IR sensor moves from D2 to **A2**.
+- **Why D7 / D10, counted by interrupt:** the Uno's two external-interrupt pins (D2 / D3) drive the L298N in the Simscuit pin map. But **every Uno pin can raise a pin-change interrupt** (D7 = PCINT23, D10 = PCINT2). Each change runs a tiny routine that adds or subtracts 1, so no pulse is missed while the loop is busy writing the LCD or the HC-05. (The Simscuit sketch reads D7 / D10 by polling in `loop()`: fine in the simulator, but at ≈ 1 kHz on the real crane it misses pulses whenever the I2C LCD is being written.)
 - **Pull-ups:** many GA25 encoder boards already have pull-ups (outputs are 0 V / VCC). If A / B only ever read LOW on a meter, the outputs are open-collector: add the 4.7 kΩ pull-ups to 5V. Adding them when the board already has its own does no harm.
 - **Zero point (homing):** an encoder only counts *changes*. At power-up, lift slowly until the IR top sensor triggers and set h = 346 mm (or lower onto the table and set h = 0).
 - **Count with care:** count only A rising edges (direction from B), and keep the interrupt routine to a few lines.
 
 ---
 
-## 5. Why the HC-05 moves to D8 / D9 (AltSoftSerial)
+## 5. Why the HC-05 is on D8 / D9 (AltSoftSerial)
 
-The HC-05 currently uses **SoftwareSerial** on D10 / D11. To send each byte, SoftwareSerial switches **interrupts off for about 1 ms** (at 9600 baud). The live line is ~50 bytes every 200 ms, so interrupts are off about a quarter of the time while the crane moves. With encoder pulses every ~0.5–1 ms, **pulses would be lost** and the height would drift.
+The HC-05 used **SoftwareSerial** on D10 / D11 until 20-12-2026. To send each byte, SoftwareSerial switches **interrupts off for about 1 ms** (at 9600 baud). The live line is ~50 bytes every 200 ms, so interrupts would be off about a quarter of the time while the crane moves. With encoder pulses every ~0.5–1 ms, **pulses would be lost** and the height would drift.
 
-**AltSoftSerial** uses a hardware timer instead and keeps interrupts on. Its pins are fixed: **RX = D8, TX = D9**. So, for the full crane:
+**AltSoftSerial** uses a hardware timer (Timer1) instead and keeps interrupts on. Its pins are fixed: **RX = D8, TX = D9**. The firmware already uses it (`app_link.cpp`); the bench board must be rewired:
 
-| Signal | Milestone 2 (now) | Full crane |
+| Signal | Milestone 2 (old) | Now |
 |---|---|---|
 | HC-05 TXD → Uno | D10 | **D8** (AltSoftSerial RX) |
 | Uno → divider → HC-05 RXD | D11 | **D9** (AltSoftSerial TX) |
-| L298N IN2 | — | **D10** |
+| Encoder B | — | **D10** |
 | HC-SR04 Echo | — | **D11** |
 
-The divider and the HC-05 side stay the same; only the two Uno wires move. In the firmware: `#include <AltSoftSerial.h>`, `AltSoftSerial bt;` (the pins are fixed), and update `config.h`. AltSoftSerial uses Timer1, so D10 can't do PWM any more; that's fine, IN2 only needs on/off.
+The divider and the HC-05 side stay the same; only the two Uno wires move. AltSoftSerial takes D10's PWM; that's fine, D10 is only an encoder input.
 
 ---
 
-## 6. ACS712: motor current and jam detection
+## 6. Jam detection (encoder, no current sensor)
 
-The ACS712 is a **Hall-effect** current sensor: the motor current flows through a copper path inside the chip, and its magnetic field becomes a voltage. The motor circuit stays electrically isolated from the Uno side.
+The crane has **no current sensor** (team decision 22-12-2026): a jammed or stalled motor is found from the encoder
+instead. If the motor is driven but the drum doesn't turn, the encoder stops counting.
 
-```
-V_out = 2.5 V + 0.185 V/A × I       (ACS712-5A, VCC = 5 V)
-```
-
-| Motor current | A1 voltage | ADC counts |
-|---|---|---|
-| 0 A | 2.50 V | 512 |
-| +0.3 A (lifting) | 2.56 V | 523 |
-| −0.3 A (lowering) | 2.44 V | 500 |
-| 1.6 A (jammed) | 2.80 V | 573 |
-| ≈ 1.2 A (stall, 45:1 motor) | 2.72 V | 557 |
-
-- **In series with the motor** (not the 12 V supply line): the motor's inductance smooths the current there. In the supply line the PWM would chop it into pulses. The sign follows the direction, so the firmware uses the absolute value.
-- **Jam rule** (as in the simulator): current above the threshold for 0.3 s while driving → stop, state **JAM**, event to the app. The simulator uses 1.6 A, but this motor stalls at only ≈ 1.2 A: set the threshold between the measured lifting current with 1.5 kg (≈ 0.3 A) and the measured stall current, e.g. ≈ 0.8 A.
-- **Resolution:** 4.9 mV per ADC step ÷ 0.185 V/A ≈ **26 mA**. Average 16–64 readings, because the motor current is noisy.
-- **Without the ACS712** (first diagram): everything else works, but there's no jam detection (`HAS_CURRENT 0`, the app shows "not fitted").
+- **Rule (firmware, `crane_state` / `config.h`):** from 0.5 s after a move starts (`JAM_START_MS`, so the soft start
+  isn't mistaken for a jam), the encoder must count at least 5 pulses (`JAM_MIN_PULSES`) in every 0.3 s window
+  (`JAM_WINDOW_MS`). At ≈ 15 pulses per mm, that is about 1 mm/s against a normal ≈ 50 mm/s. If it fails: motor
+  off, state **JAM**, event to the app; RESET clears it.
+- **What it catches:** rope snagged, drum blocked, gearbox stripped, motor wire off, or the encoder cable unplugged.
+  The last one stops the crane too (safe side: it can't tell where the hook is).
+- **What it can't do:** show the motor current. The app has no current card (`a` = null, the Uno doesn't list `a`
+  in its sensors).
+- **Overcurrent** is covered by the 2 A fuse in the 12 V line and the L298N's own limits; the 45:1 motor stalls at
+  ≈ 1.2 A, below both, so a stall doesn't damage anything in the 0.8 s it takes the jam check to stop it.
 
 ---
 
@@ -218,6 +206,5 @@ A worm gear can't be turned backwards by the load; a spur gearbox like the GA25'
 | Encoder powered, turn the motor shaft slowly by hand (or run it slowly), meter on C1 | toggles 0 V ↔ 5 V. Stuck at 0 V → add the pull-ups |
 | Before the motor is connected: OUT1–OUT2, LIFT held | ≈ +10 V (LOWER ≈ −10 V) |
 | L298N +12V with the E-stop pressed | 0 V |
-| Hook at the top, IN1 terminal with D7 HIGH | 0 V (limit switch opened) |
-| A1 with the motor off | ≈ 2.50 V |
+| Hook at the top, IN1 terminal with D3 HIGH | 0 V (limit switch opened) |
 | Count over one drum turn (mark the drum) | ≈ 495 (×1) or 1 980 (×4) |

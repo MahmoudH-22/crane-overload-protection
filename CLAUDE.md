@@ -7,7 +7,7 @@ Team: Mahmoud Hisham 2400844, Ziad Hany 2301401, Abdulrahman Mohamed 2400544, Ah
 ## System
 ```
 Sensors → Arduino Uno (ALL safety logic, 50 ms loop)
-           ⇅ SoftwareSerial 9600 baud, XOR-checksum lines (crane_link.h)
+           ⇅ AltSoftSerial D8/D9, 9600 baud, XOR-checksum lines (crane_link.h)
          HC-05 Bluetooth module (transparent serial, no decisions)
            ⇅ Bluetooth Classic SPP, ~10 m
          Flutter app (app/, Android): parses the lines itself (crane_link_codec.dart)
@@ -17,7 +17,7 @@ Development without the crane: Flutter app (Wi-Fi) ⇄ Mosquitto on the laptop �
 - Since 21-11-2026 the HC-05 replaces the NodeMCU Wi-Fi/MQTT bridge (same Uno pins, same lines). The app does the
   NodeMCU's old job (line ⇄ topic + JSON) inside `BluetoothGateway`, so everything above the connection layer still
   speaks the MQTT contract below. HC-05 = Bluetooth Classic: **Android only** (iOS has no SPP).
-- Sensors: load cell + AD620 (kg), ACS712 (motor A), IR module (top of travel), motor Hall encoder (hook height, mm), ultrasonic HC-SR04 under the basket pointing down (obstacle below the load).
+- Sensors: load cell + AD620 (kg), IR module (top of travel), motor Hall encoder (hook height, mm; also the jam check), ultrasonic HC-SR04 under the basket pointing down (obstacle below the load). No current sensor (ACS712 dropped 22-12-2026): `a` stays in the contract (the simulator still sends it) but the crane always sends null, and the app has no current card.
 - **The app never makes safety decisions.** The Uno enforces overload, top stop, jam and link loss; the app only shows state and sends requests the Uno may refuse.
 
 ## Repo layout
@@ -25,23 +25,32 @@ Development without the crane: Flutter app (Wi-Fi) ⇄ Mosquitto on the laptop �
 app/                Flutter app (crane_monitor)
 tools/crane_sim.py  crane simulator (MQTT contract, keyboard-driven)
 tools/mosquitto.conf  dev broker for the simulator: listener 1883 0.0.0.0, anonymous
+tools/wokwi/         Wokwi simulation of the whole crane running the real m2 firmware: make_project.py builds project/
+                     (firmware copy + diagram.json + chips), chips/ = custom parts (L298N, hoist + encoder, IR, HC-SR04,
+                     load cell, PCF8574, HC-05 + app buttons), sim/ = D8 receiver (Wokwi has no Timer1 input capture)
 firmware/uno/crane_uno_m2/        Uno m2 sketch (load cell + IR, link to the app via HC-05), one file per part:
     crane_uno_m2.ino  setup + loop schedule only     config.h       HAS_* flags, pins, limits, timing
-    ir_sensor.*       IR top sensor (D2, debounce)   load_cell.*    load cell + AD620 on A0, EEPROM calibration
-    crane_state.*     state + overload latch / TOP   commands.*     app commands and their rules
+    ir_sensor.*       IR top sensor (A2, debounce)   load_cell.*    load cell + AD620 on A1, EEPROM calibration
+    crane_state.*     state + overload / JAM / TOP   commands.*     app commands and their rules
+    motor.*           L298N hoist motor, auto-stops  encoder.*      Hall encoder -> h (PCINT on D7)
+    ultrasonic.*      HC-SR04 us + obstacle (PCINT on D11, non-blocking)
     app_link.*        HC-05 link (L/A/E/S out, C in) usb_console.*  Serial Monitor t/c/s/x/p + status line
     crane_link.h      line format + checksum
 firmware/uno/hc05_setup/          helper: AT commands to the HC-05 through the Uno (finds the baud, resets to slave 9600)
 firmware/uno/crane_overload_m1/   milestone-1 sketch (sensors on USB only), kept for reference
-firmware/uno/tests/               bench sketches: load_cell_ad620_test (calibration), ad620_probe_voltmeter (Uno as a 6-channel voltmeter)
+firmware/uno/tests/               bench sketches: load_cell_ad620_test (calibration), ad620_probe_voltmeter (Uno as a 6-channel voltmeter),
+                                  motor_encoder_test (L298N + encoder from the Serial Monitor; HAS_ENA / HAS_CURRENT flags)
 firmware/nodemcu/crane_nodemcu/   old NodeMCU Wi-Fi bridge (replaced by the HC-05, kept for reference)
 firmware/*/crane_link.h           Uno serial line protocol (two identical copies; Dart port in the app)
 firmware/test/link_test.cpp       host unit tests for crane_link.h (g++)
 mechanical/CAD/                   team's Inventor / SolidWorks files (never overwritten by file syncs)
-mechanical/design/                offline 3D models (structure, printed-parts check, hoist drive simulation, load cell Z-mount),
+mechanical/design/                offline 3D models (structure, printed-parts check, hoist drive simulation, hoist drive options A / B / C / D / D2, load cell Z-mount),
                                   shopping checklist + shopping list PDF
-mechanical/stl/ (+ stl/STEP/)     print pack 00-08 (STL print-ready + editable STEP), README (motor drive), README-printed-parts, PRINT-NOTES
+mechanical/stl/ (+ stl/STEP/)     print pack 00-08 (STL print-ready + editable STEP), 10_board_spacers (controller board, source/make_board_spacers.py), README (motor drive), README-printed-parts, PRINT-NOTES
 mechanical/laser/                 laser pack (68 MDF pieces), files for the shop, cost workbook
+mechanical/hoist-drive-v2.md      proposed hoist drive from store parts (steel shaft + KP08 + GT2 belt), not built
+hardware/crane_controller/        controller board in KiCad 10: schematic, routed board (source/make_board.py + router.py), BOM, PDF. source/make_schematic.py generates it (do not
+                                  rerun after hand edits), source/check_schematic.py checks the nets against docs/exp and redraws it
 mechanical/dxf/, step/, bom.csv   older JGY-370 design exports (see Open items)
 docs/               datasheets, rubrics, reports, session briefs, exp/ (wiring explanations), wiring diagrams/
 docs/reports/images/              figures used in the reports
@@ -75,7 +84,7 @@ Broker `tcp://<laptop-ip>:1883`, no TLS, no auth. UTF-8 JSON. QoS 0 live data, Q
 - (Old NodeMCU) Use MQTT keepalive ≈ 2 s on the crane side so the broker publishes the Last Will within ~3 s of a power cut.
 
 ## Uno serial link (`crane_link.h`), carried by the HC-05
-SoftwareSerial 9600, Uno D10 (RX) ← HC-05 TXD, Uno D11 (TX) → 1 k → HC-05 RXD with 2 k to GND (3.3 V input), HC-05 VCC 5 V, common GND. Pair the HC-05 in Android settings (PIN 1234 / 0000). (The old NodeMCU used the same pins: D5 RX via the divider, D6 TX.)
+AltSoftSerial 9600 (library "AltSoftSerial", pins fixed by it), Uno D8 (RX) ← HC-05 TXD, Uno D9 (TX) → 1 k → HC-05 RXD with 2 k to GND (3.3 V input), HC-05 VCC 5 V, common GND. Until 20-12-2026 it was SoftwareSerial on D10 / D11. Pair the HC-05 in Android settings (PIN 1234 / 0000).
 Each line `<body>*XX\n` (XOR checksum, hex). Empty field = no value -> JSON null.
 - Uno -> app: `L,t,kg,max,h,a,top,st,mode,src,us,obs` (200 ms) -> crane/live; `A,id,ok,reason` -> crane/ack; `E,t,type,kg` -> crane/events; `S,kg top ...` (2 s) -> crane/status sensors.
 - App -> Uno: `C,id,CMD[,value]` (known commands only, id 0…65535, value with 3 decimals; PING included).
@@ -118,12 +127,13 @@ test/           parsing, Bluetooth link (codec + gateway with a fake port), tran
   - Obstacle (`live.obs`): LOWER and downward GO disabled ("Object under the load"); a held LOWER / downward GO is released with STOP; red banner + vibration (after ESTOP / JAM / OVERLOAD in priority). "Under the load" card shows the ultrasonic distance and CLEAR / OBJECT BELOW.
   - Gauge: green < 90 % of max, amber 90–100 %, red over max or OVERLOAD. Scale 0–2 kg.
   - Alerts (red banner + vibration): OVERLOAD, JAM, ESTOP, crane offline.
-  - Not-fitted sensors (`fittedSensorsProvider` from `crane/status.sensors`): height bar "n/a" (no marker), IR "n/a", current / ultrasonic cards "not fitted"; no `motor` -> LIFT / LOWER / GO disabled "Motor not connected"; no height -> GO disabled "No height sensor". `CraneLive.heightMm` / `amps` are nullable.
+  - Not-fitted sensors (`fittedSensorsProvider` from `crane/status.sensors`): height bar "n/a" (no marker), IR "n/a", ultrasonic card "not fitted"; no `motor` -> LIFT / LOWER / GO disabled "Motor not connected"; no height -> GO disabled "No height sensor". `CraneLive.heightMm` / `amps` are nullable (`amps` is parsed but not shown).
 
 ## Mechanical key values (from the planning chats, 14-24 Nov 2026)
 - Structure: 7 mm MDF, laser-cut finger-jointed box beams (68 pieces) + PETG 3D-printed parts. 740 × 300 × 618 mm overall, outreach ≈ 409 mm, hook travel 0-346 mm.
 - Rated load 1.5 kg (proof 1.9 kg).
 - Hoist: 25GA370 12 V 45:1 (see Open items), Ø10 printed drum on the Ø4 D-shaft, Ø7 journal in the outboard support (Ø7.4 hole, plain bearing), braided PE 0.6 mm rope, 5 dead turns.
+  **Proposed v2 (22-12-2026, `mechanical/hoist-drive-v2.md`, not built):** rope on an Ø8 stainless shaft in 2 × KP08, GT2 belt 16T (motor, 4 mm bore) → 20T (8 mm), 160 mm belt, 1.25 : 1, motor in a metal 25 mm bracket on a printed hoist base; 22.9 pulses/mm (set `PULSES_PER_MM` only once fitted); tip wheel on a 624ZZ. Drum shaft 28 mm higher than v1 so the motor clears the crane base (plate is only 90 tall). Plan: build v1 as printed first (option A, 0 EGP); v2 only if the bench test needs it. Options in 3D: `mechanical/design/hoist-drive-options.html`. Option C (22-12-2026): **chosen by the team**: 688ZZ (8 × 16 × 5, 20 EGP) in support 08C + drum 07C (D-hole for the GA25-370 shaft, rope knot pocket, 5 mm longer for a **cord up to 1 mm**: then set `PULSES_PER_MM` ≈ 14.3 once fitted), print fit test 09C first; files and steps in `mechanical/stl/README-option-C.md`, generated and clearance-checked by `mechanical/stl/source/make_option_c.py` (CadQuery). Not printed yet.
 - Pulley: printed Ø24 wheel (6.0 mm thick, flat faces) on a fixed Ø7 × 7.5 sleeve over a threaded M4 × 30, 2 spacer rings; U-bracket via 2 × M3 × 65 through the arm block stack.
 - Load cell on two identical printed Z-parts (48 × 14 × 30), each end bolted to its own part only (M4 × 40 through-bolts), pins and bar centre on one vertical line.
 - Checks: arm SF ≈ 37, deflection 0.46 mm, rope SF ≈ 14, Z-part SF ≈ 8, tipping SF ≈ 2.0 (estimated masses).
@@ -138,12 +148,14 @@ cd app && flutter run                          # Android phone: pair the HC-05 f
 cd app && flutter analyze && flutter test
 cd app && CRANE_SIM=1 flutter test test/live   # with broker + sim running
 g++ -std=c++17 -Wall -Wextra -I firmware/uno/crane_uno_m2 firmware/test/link_test.cpp -o link_test && ./link_test
+python tools/wokwi/make_project.py             # then upload tools/wokwi/project/* to wokwi.com (tools/wokwi/README.md)
 # compile without the IDE (its bundled arduino-cli): compile --fqbn arduino:avr:uno firmware/uno/crane_uno_m2
+#                                                    (needs `lib install AltSoftSerial` once)
 #                                                    compile --fqbn esp8266:esp8266:nodemcuv2 firmware/nodemcu/crane_nodemcu
 ```
 
 ## Docs
-- `docs/exp/`: one file per wiring, how and why each connection is made: `01-overview-power-and-pins.md` (full pin map of the finished crane, 12 V / 5 V power, current budget, logic levels, what is still needed), `02-hc05-bluetooth.md`, `03-ir-top-sensor.md`, `04-load-cell-ad620.md` (AD620 gain, LM358 REF 1.56 V, RC filter), `05-motor-l298n-encoder.md` (with / without ACS712, top limit switch in IN1), `06-ultrasonic-hcsr04.md`, `07-control-panel.md` (LCD + PCF8574 on I2C, STOP NC, E-stop in the 12 V motor line + sense divider, MODE key). Diagrams in `docs/wiring diagrams/` (SVGs generated by `source/make_diagrams.py`).
+- `docs/exp/`: one file per wiring, how and why each connection is made: `01-overview-power-and-pins.md` (full pin map of the finished crane, 12 V / 5 V power, current budget, logic levels, what is still needed), `02-hc05-bluetooth.md`, `03-ir-top-sensor.md`, `04-load-cell-ad620.md` (AD620 gain, LM358 REF 1.56 V, RC filter), `05-motor-l298n-encoder.md` (L298N, encoder, top limit switch in IN1, jam from the encoder), `06-ultrasonic-hcsr04.md`, `07-control-panel.md` (LCD + spare HW-061 (PCF8574T) in the lid on I2C, STOP NC, E-stop in the 12 V motor line + sense divider, MODE key). `08-online-wiring-assignments.md`: the wiring split into 4 online-tool diagrams (Cirkit Designer), one per member, plus the merged full-crane diagram; PNGs go to `docs/wiring diagrams/online/`. `09-pcb-layout-nano.md`: controller board layout (Arduino Nano carrier, 120 × 90 mm = the 110 × 80 bottom-plate hole pattern + 5 mm, one existing hole in each corner; drops flat through the 180 × 100 control-panel opening of the glued base; no silkscreen text: parts numbered in the picture + legend table; motor wires straight to the L298N; 4 zones like the team's reference photo, modules plug in; placement only, not routed; since 22-12-2026 12V IN, E-STOP and MOTOR 12V are on the right (mast) edge, with a 75 × 110 × 40 mm battery space beside the board, battery 12 V 2000 mAh (chemistry not given); schematic done 22-12-2026 with D1 1N5822 reverse protection and R14 10 k ENA pull-down added, ERC clean in KiCad 10; board placed + routed the same day, DRC 0 errors; real pin orders in the first table of 09, + / − at J1 are the other way round than in the planning picture; Gerbers + drill in `crane_controller-gerbers.zip` from source/make_gerbers.py, `board-drawing.pdf` = parts + traces + dimensions from source/make_drawing.py, `tracks-1to1.pdf` = black copper at real size (source/make_tracks.py) for the workshop, which must offer plated holes; **the 2-layer board is the one to order (team, 22-12-2026)**, J14 top limit moved to the right edge, GND as tracks instead of copper fill (the filled version is kept in `old_gnd_copper/`); **but the board the team really has is the one-sided one, etched mirrored: build it only from `one_side/mirrored-board.pdf`** (source/make_one_side_mirrored.py; Nano upside down, U1 / U2 on the copper side, LM2596 by wires); **one-sided version** (GND tracks, 23 wire jumpers, no plated holes) in `hardware/crane_controller/one_side/`: `copper-side.pdf` for the workshop, `parts-and-jumpers.pdf` for soldering (inner connectors sit elsewhere than in 09), from source/make_board_1side.py + make_one_side_pdfs.py; parts not yet measured against print-1to1.pdf, not ordered) + how to upload in the lab (panel-mount USB extension in the back-rib USB hole, Nano Old Bootloader, E-stop pressed while uploading); pictures `pcb-layout-nano.png`, `pcb-layout-nano-labelled.png` (the earlier 168 × 90 board with all labels printed) and `pcb-fit-base-box.png` (top view + section with clearances) from `source/make_pcb_layout.py`. Diagrams in `docs/wiring diagrams/` (SVG + PNG generated by `source/make_diagrams.py`, `make_motor_power.py` and `make_pngs.py`; PNGs rendered with headless Edge / Chrome): `full-crane-wiring.png` (whole crane), `ir_top_sensor_wiring.png`, `ultrasonic_hcsr04_wiring.png`, `control_panel_wiring.png`, `motor-power-L298N-wiring.png`, `load-cell-AD620-wiring.png`, `hc05_arduino_wiring.png`.
 - `firmware/uno/crane_uno_m2/README.md`: what each firmware file does, data flow, how to add a part.
 - `docs/exp/app-design.md`: short summary of the app (screens, rules, how it talks to the Uno over the HC-05 with examples, code structure). Keep it in step with this file.
 - `docs/hardware-bringup.md` (not written yet): wiring Uno <-> HC-05, pairing, upload, what the app should show, troubleshooting.
@@ -176,10 +188,13 @@ g++ -std=c++17 -Wall -Wextra -I firmware/uno/crane_uno_m2 firmware/test/link_tes
 - AD620 REF kept at 2.2 kΩ (1.56 V) as built; 2.0 kΩ (1.67 V) would sit inside the AD620's 1.6 V REF minimum: recommended, not yet done.
 - No ball bearings: printed pulley wheel on a fixed sleeve; drum journal in a printed support.
 - 25GA370 spur gearmotor instead of the worm motor (availability).
+- Pin map follows the team's Simscuit "Smart Crane" design (20-12-2026) instead of the earlier plan (encoder D2/D3, IN1 D7, IN2 D10, ACS712 A1, load cell A0). Kept from it: L298N on D2/D3/D5, encoder D7/D10, panel pins (its ACS712 on A0 was dropped 22-12-2026). The existing parts moved to the free pins (load cell A1, IR A2, HC-05 D8/D9). The encoder loses the external interrupts but is counted with pin-change interrupts.
 
 ## Open items
-- Firmware m2 covers the load cell + IR (contract-complete for those). Still to do on the Uno: motor driver + LIFT / LOWER / GOTO with the 600 ms / 2 s timeouts (`HAS_MOTOR`), encoder `h`, ACS712 `a` + jam, ultrasonic `us` / `obs`, E-stop sense, panel key (LOCAL). Not yet run on the real boards.
-- Planned pins for the full crane (docs/exp/01): D2/D3 motor encoder, D4 Trig / D11 Echo (HC-SR04), D5 ENA, D7 IN1 (via top limit switch NC + 10 k pull-down), D10 IN2, D8/D9 HC-05 on **AltSoftSerial** (moves from D10/D11: SoftwareSerial blocks interrupts ~1 ms per byte and would lose the 1-2 kHz encoder pulses), D6 buzzer, D12 STOP (NC), A1 ACS712, A2 IR (moves from D2), A3 E-stop sense, A4/A5 I2C (LCD 0x27, PCF8574 0x20: LIFT, LOWER, RESET, MODE, 3 LEDs). Only D13 left.
+- Firmware m2 covers the load cell + IR, and since 20-12-2026 the motor (`HAS_MOTOR 1`: LIFT / LOWER hold-to-run with the 600 ms / 2 s timeouts, soft start, brake, stop on OVERLOAD / top) and the encoder (`HAS_ENCODER 1` since it counted on the bench: `h`, GOTO, JAM when driven but not counting, top at 346 mm, soft bottom limit 5 mm like the simulator). Height starts at 0 at power-up = hook on the table (no homing yet). Ultrasonic `us` / `obs` added the same day (`HAS_ULTRASONIC 1`; without the encoder the obstacle rule falls back to `us < 100 mm`). Still to do: E-stop sense, panel key (LOCAL). Motor code not yet run on the real motor; the first bench run counted 0 encoder pulses (motor turning not confirmed).
+- Bench motor wiring (20-12-2026) is without the E-stop (panel, later) and the top limit switch (D3 straight to IN1). No ACS712 on the crane (team decision 22-12-2026): jam is detected from the encoder. The team's L298N has an ENA pin (confirmed 22-12-2026): jumper off, D5 → ENA, 10 kΩ ENA → GND (R14), `MOTOR_HAS_ENA 1`.
+- Pin map for the full crane (docs/exp/01), from the team's Simscuit design "Smart Crane" (20-12-2026): D2 IN2, D3 IN1 (via top limit switch NC + 10 k pull-down), D4 Trig / D11 Echo (HC-SR04), D5 ENA (PWM; the Simscuit file has ENA on D2 / IN2 on D5, swapped because D2 has no PWM), D6 buzzer, D7 / D10 encoder A / B (4.7 k pull-ups, count with pin-change interrupts, not polling), D8/D9 HC-05 on **AltSoftSerial**, D12 STOP (NC), D13 LED, A0 spare (no current sensor), A1 load cell, A2 IR, A3 E-stop sense (10 k / 4.7 k), A4/A5 I2C (LCD 0x27, HW-061 / PCF8574T 0x20 in the panel lid: P0 LIFT, P1 LOWER, P2 RESET, P4 MODE, P5 green, P6 amber, P7 red, P3 unusable). A0 is the only free pin. The m2 firmware already uses A1 / A2 / D8-D9; **the bench board still has to be rewired** (load cell A0 → A1, IR D2 → A2, HC-05 D10/D11 → D8/D9).
+- Simscuit design file errors to fix when building: LM2596 set to 5 V into VIN (use 7.5 V), ACS712 in the motor lead (leave it out: OUT1 straight to M1; 100 nF across M1–M2), no MODE switch and old expander pins (since 22-12-2026: MODE P4, green P5, amber P6, red P7).
 - Motor: **25GA370 12 V, 45:1 (≈130 rpm) with built-in Hall encoder**, as in the current mechanical design `mechanical/design/crane-structure-3d.html` (15-11-2026; `mechanical/README.md`, `bom.csv` and STEP still show the old JGY-370 / Ø30 drum). Drive: motor held by its face in printed bracket 06, drum 07 (core Ø10, 100 % PETG) on the Ø4 D-shaft, its Ø7 journal in outboard support 08; rope Ø0.6 in one layer, ≈33 mm per turn, single pulley at the arm tip. ≈1.9 kg·cm rated vs ≈1.15 needed (SF ≈1.65), ≈50 mm/s, stall ≈1.2 A (under the L298N's 2 A; jam threshold ≈0.8 A, measure). Encoder: 495 pulses per drum turn on A rising (≈15/mm), ≈1 kHz while moving. 45:1 spur gearbox is back-drivable: expect the load to sink unpowered; brake (IN1 = IN2 = LOW) and hold with the encoder when stopped.
 - First Bluetooth connection phone <-> HC-05 <-> Uno worked on 21-11-2026 (vivo V2570). Still to check: live weight / IR / TARE / overload over Bluetooth, reconnect after walking out of range.
 - If an iPhone is ever required: swap the HC-05 for an HM-10 (BLE) and add a BLE `BluetoothPort`; the gateway and codec stay.

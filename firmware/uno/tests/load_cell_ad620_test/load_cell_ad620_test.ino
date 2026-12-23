@@ -3,7 +3,7 @@
  * @brief Crane Overload: load cell + AD620AN test (Arduino Uno).
  *
  * Chain: 5 kg load cell (5 V excitation) -> AD620AN, RG = 180 ohm (gain 275.4),
- * REF = 1.56 V from a 2.2k/1k divider buffered by an LM358 -> 16k + 1 uF low-pass -> A0.
+ * REF = 1.56 V from a 2.2k/1k divider buffered by an LM358 -> 16k + 1 uF low-pass -> A1 (full-crane pin map; A0 is the ACS712).
  *
  * Serial Monitor at 115200 baud, line ending "Newline". Commands:
  *   t        tare (empty basket on the hook, nothing touching it)
@@ -15,7 +15,7 @@
 #include <EEPROM.h>
 
 // ------------------------------------------------------------------ hardware and design values
-const uint8_t PIN_LOAD = A0;
+const uint8_t PIN_LOAD = A1;
 const float ADC_VREF = 5.0;                      // Uno ADC reference = the same 5 V that excites the bridge
 const float RG_OHM = 180.0;
 const float GAIN = 1.0 + 49400.0 / RG_OHM;       // AD620: G = 1 + 49.4 k / RG = 275.4
@@ -42,7 +42,7 @@ bool showRaw = true;
 unsigned long lastPrint = 0;
 
 /**
- * Reads A0 OVERSAMPLE times and returns the average.
+ * Reads A1 OVERSAMPLE times and returns the average.
  * @return Average ADC counts (0..1023, fractional).
  */
 float readCountsAveraged() {
@@ -52,7 +52,7 @@ float readCountsAveraged() {
 }
 
 /**
- * Converts ADC counts to the voltage at A0.
+ * Converts ADC counts to the voltage at A1.
  * @param counts ADC counts.
  * @return Volts.
  */
@@ -167,7 +167,7 @@ void printSettings() {
   Serial.println(F("------------------------------------------------"));
   Serial.print(F("Gain (RG 180 ohm): ")); Serial.println(GAIN, 1);
   Serial.print(F("Zero: ")); Serial.print(cal.zeroCounts, 1); Serial.print(F(" counts = ")); Serial.print(countsToVolts(cal.zeroCounts), 3); Serial.println(F(" V"));
-  Serial.print(F("Slope: ")); Serial.print(cal.countsPerKg, 2); Serial.print(F(" counts/kg = ")); Serial.print(voltsPerKg, 3); Serial.println(F(" V/kg at A0"));
+  Serial.print(F("Slope: ")); Serial.print(cal.countsPerKg, 2); Serial.print(F(" counts/kg = ")); Serial.print(voltsPerKg, 3); Serial.println(F(" V/kg at A1"));
   Serial.print(F("Resolution: ")); Serial.print(1000.0 / cal.countsPerKg, 1); Serial.println(F(" g per ADC count (before averaging)"));
   Serial.print(F("Cell sensitivity: ")); Serial.print(mvPerV, 2); Serial.println(cal.magic == CAL_MAGIC ? F(" mV/V (measured)") : F(" mV/V (default, not calibrated)"));
   Serial.println(F("------------------------------------------------"));
@@ -175,7 +175,7 @@ void printSettings() {
 
 /**
  * Checks the output stays inside the AD620's usable range and explains what is wrong if not.
- * @param volts Voltage at A0.
+ * @param volts Voltage at A1.
  * @return Nothing.
  */
 void checkRange(float volts) {
@@ -210,7 +210,7 @@ void printReading() {
   const float dV = volts - countsToVolts(cal.zeroCounts);
   if (showRaw) {
     Serial.print(F("raw ")); Serial.print(filtered, 1);
-    Serial.print(F("   A0 ")); Serial.print(volts, 3); Serial.print(F(" V"));
+    Serial.print(F("   A1 ")); Serial.print(volts, 3); Serial.print(F(" V"));
     Serial.print(F("   dV ")); Serial.print(dV >= 0 ? F("+") : F("")); Serial.print(dV, 3);
     Serial.print(F("   bridge ")); Serial.print(dV / GAIN * 1000.0, 2); Serial.print(F(" mV   "));
   }

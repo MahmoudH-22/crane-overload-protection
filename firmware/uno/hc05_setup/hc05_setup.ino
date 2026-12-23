@@ -2,7 +2,8 @@
  * @file hc05_at_setup.ino
  * @brief One-off helper: talk to the HC-05 in AT mode through the Uno to reset it to a discoverable slave at 9600.
  *
- * Wiring: the same as the crane (HC-05 TXD -> D10, Uno D11 -> 1 k -> HC-05 RXD with 2 k to GND, VCC 5V, GND).
+ * Wiring: the same as the crane (HC-05 TXD -> D8, Uno D9 -> 1 k -> HC-05 RXD with 2 k to GND, VCC 5V, GND).
+ * SoftwareSerial is fine here (nothing else runs); the crane sketch uses AltSoftSerial on the same pins.
  *
  * How to use
  *   1. Upload this sketch. Unplug the Uno USB.
@@ -22,8 +23,8 @@
  */
 #include <SoftwareSerial.h>
 
-/** Link to the HC-05: RX = D10 (from HC-05 TXD), TX = D11 (to HC-05 RXD via divider). */
-SoftwareSerial bt(10, 11);
+/** Link to the HC-05: RX = D8 (from HC-05 TXD), TX = D9 (to HC-05 RXD via divider). */
+SoftwareSerial bt(8, 9);
 
 /** Speeds tried, AT-mode default first. */
 const long BAUDS[] = {38400, 9600, 19200, 57600};
@@ -68,8 +69,8 @@ void scan() {
     Serial.println(F(" baud. Type your AT commands now."));
   } else {
     bt.begin(38400);
-    Serial.println(F("No answer at any speed. Check: LED blinking SLOWLY (AT mode)? HC-05 TXD -> D10?"));
-    Serial.println(F("Uno D11 -> 1k -> HC-05 RXD (2k to GND)? Common GND? Then type ? to try again."));
+    Serial.println(F("No answer at any speed. Check: LED blinking SLOWLY (AT mode)? HC-05 TXD -> D8?"));
+    Serial.println(F("Uno D9 -> 1k -> HC-05 RXD (2k to GND)? Common GND? Then type ? to try again."));
   }
 }
 

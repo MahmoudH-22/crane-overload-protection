@@ -69,9 +69,6 @@ abstract final class Timing {
   /// Window of the live weight chart.
   static const chartWindow = Duration(seconds: 30);
 
-  /// Window of the motor-current sparkline.
-  static const sparklineWindow = Duration(seconds: 10);
-
   /// UI refresh tick used for staleness checks.
   static const uiTick = Duration(milliseconds: 250);
 

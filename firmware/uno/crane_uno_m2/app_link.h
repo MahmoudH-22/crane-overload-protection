@@ -1,6 +1,6 @@
 /**
  * @file app_link.h
- * @brief Link to the phone app through the HC-05 (SoftwareSerial D10 / D11, 9600). Formerly the NodeMCU.
+ * @brief Link to the phone app through the HC-05 (AltSoftSerial D8 / D9, 9600). Formerly the NodeMCU.
  *
  * Sends the crane_link.h lines (L live, A ack, E event, S sensors) and reads C command lines, which it hands to
  * commands::handle(). It only moves lines; the rules are in crane_state and commands.

@@ -109,60 +109,6 @@ class HeightCard extends ConsumerWidget {
   }
 }
 
-/// Motor current value with a 10 s sparkline.
-class CurrentCard extends ConsumerWidget {
-  /// Creates the card.
-  const CurrentCard({super.key});
-
-  /// Builds the card.
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final amps = ref.watch(telemetryProvider.select((t) => t.live?.amps));
-    final history = ref.watch(telemetryProvider.select((t) => t.currentHistory));
-    final fitted = isFitted(ref.watch(fittedSensorsProvider), Sensor.current);
-    final hasData = ref.watch(telemetryProvider.select((t) => t.live != null));
-    final text = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: _FreshnessDim(
-          child: Row(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Motor current', style: text.labelLarge),
-                  Text(
-                    !fitted
-                        ? 'not fitted'
-                        : amps == null
-                        ? (hasData ? 'no reading' : '– A')
-                        : '${amps.toStringAsFixed(2)} A',
-                    style: text.headlineSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: SizedBox(
-                  height: 48,
-                  child: SampleChart(
-                    samples: history,
-                    window: Timing.sparklineWindow,
-                    maxY: 2.0,
-                    color: context.status.info,
-                    showAxes: false,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Weight over the last 30 s with the max line.
 class LiveChartCard extends ConsumerWidget {
   /// Creates the card.

@@ -19,8 +19,7 @@ mixin _$TelemetrySnapshot {
  CraneLive? get live;/// Arrival time of [live].
  DateTime? get lastLiveAt;/// Last `crane/status`.
  CraneStatus? get status;/// Weight over [Timing.chartWindow], oldest first.
- List<Sample> get weightHistory;/// Motor current over [Timing.sparklineWindow], oldest first.
- List<Sample> get currentHistory;
+ List<Sample> get weightHistory;
 /// Create a copy of TelemetrySnapshot
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +31,20 @@ $TelemetrySnapshotCopyWith<TelemetrySnapshot> get copyWith => _$TelemetrySnapsho
 @override
 bool operator ==(Object other) {
   final _this = this as TelemetrySnapshot;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TelemetrySnapshot&&(identical(other.live, _this.live) || other.live == _this.live)&&(identical(other.lastLiveAt, _this.lastLiveAt) || other.lastLiveAt == _this.lastLiveAt)&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.weightHistory, _this.weightHistory)&&const DeepCollectionEquality().equals(other.currentHistory, _this.currentHistory));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TelemetrySnapshot&&(identical(other.live, _this.live) || other.live == _this.live)&&(identical(other.lastLiveAt, _this.lastLiveAt) || other.lastLiveAt == _this.lastLiveAt)&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.weightHistory, _this.weightHistory));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TelemetrySnapshot;
-  return Object.hash(runtimeType,_this.live,_this.lastLiveAt,_this.status,const DeepCollectionEquality().hash(_this.weightHistory),const DeepCollectionEquality().hash(_this.currentHistory));
+  return Object.hash(runtimeType,_this.live,_this.lastLiveAt,_this.status,const DeepCollectionEquality().hash(_this.weightHistory));
 }
 
 @override
 String toString() {
   final _this = this as TelemetrySnapshot;
-  return 'TelemetrySnapshot(live: ${_this.live}, lastLiveAt: ${_this.lastLiveAt}, status: ${_this.status}, weightHistory: ${_this.weightHistory}, currentHistory: ${_this.currentHistory})';
+  return 'TelemetrySnapshot(live: ${_this.live}, lastLiveAt: ${_this.lastLiveAt}, status: ${_this.status}, weightHistory: ${_this.weightHistory})';
 }
 
 
@@ -56,7 +55,7 @@ abstract mixin class $TelemetrySnapshotCopyWith<$Res>  {
   factory $TelemetrySnapshotCopyWith(TelemetrySnapshot value, $Res Function(TelemetrySnapshot) _then) = _$TelemetrySnapshotCopyWithImpl;
 @useResult
 $Res call({
- CraneLive? live, DateTime? lastLiveAt, CraneStatus? status, List<Sample> weightHistory, List<Sample> currentHistory
+ CraneLive? live, DateTime? lastLiveAt, CraneStatus? status, List<Sample> weightHistory
 });
 
 
@@ -73,13 +72,12 @@ class _$TelemetrySnapshotCopyWithImpl<$Res>
 
 /// Create a copy of TelemetrySnapshot
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? live = freezed,Object? lastLiveAt = freezed,Object? status = freezed,Object? weightHistory = null,Object? currentHistory = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? live = freezed,Object? lastLiveAt = freezed,Object? status = freezed,Object? weightHistory = null,}) {
   return _then(TelemetrySnapshot(
 live: freezed == live ? _self.live : live // ignore: cast_nullable_to_non_nullable
 as CraneLive?,lastLiveAt: freezed == lastLiveAt ? _self.lastLiveAt : lastLiveAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as CraneStatus?,weightHistory: null == weightHistory ? _self.weightHistory : weightHistory // ignore: cast_nullable_to_non_nullable
-as List<Sample>,currentHistory: null == currentHistory ? _self.currentHistory : currentHistory // ignore: cast_nullable_to_non_nullable
 as List<Sample>,
   ));
 }
@@ -189,10 +187,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CraneLive? live,  DateTime? lastLiveAt,  CraneStatus? status,  List<Sample> weightHistory,  List<Sample> currentHistory)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CraneLive? live,  DateTime? lastLiveAt,  CraneStatus? status,  List<Sample> weightHistory)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TelemetrySnapshot() when $default != null:
-return $default(_that.live,_that.lastLiveAt,_that.status,_that.weightHistory,_that.currentHistory);case _:
+return $default(_that.live,_that.lastLiveAt,_that.status,_that.weightHistory);case _:
   return orElse();
 
 }
@@ -210,10 +208,10 @@ return $default(_that.live,_that.lastLiveAt,_that.status,_that.weightHistory,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CraneLive? live,  DateTime? lastLiveAt,  CraneStatus? status,  List<Sample> weightHistory,  List<Sample> currentHistory)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CraneLive? live,  DateTime? lastLiveAt,  CraneStatus? status,  List<Sample> weightHistory)  $default,) {final _that = this;
 switch (_that) {
 case _TelemetrySnapshot():
-return $default(_that.live,_that.lastLiveAt,_that.status,_that.weightHistory,_that.currentHistory);case _:
+return $default(_that.live,_that.lastLiveAt,_that.status,_that.weightHistory);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -230,10 +228,10 @@ return $default(_that.live,_that.lastLiveAt,_that.status,_that.weightHistory,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CraneLive? live,  DateTime? lastLiveAt,  CraneStatus? status,  List<Sample> weightHistory,  List<Sample> currentHistory)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CraneLive? live,  DateTime? lastLiveAt,  CraneStatus? status,  List<Sample> weightHistory)?  $default,) {final _that = this;
 switch (_that) {
 case _TelemetrySnapshot() when $default != null:
-return $default(_that.live,_that.lastLiveAt,_that.status,_that.weightHistory,_that.currentHistory);case _:
+return $default(_that.live,_that.lastLiveAt,_that.status,_that.weightHistory);case _:
   return null;
 
 }
@@ -245,7 +243,7 @@ return $default(_that.live,_that.lastLiveAt,_that.status,_that.weightHistory,_th
 
 
 class _TelemetrySnapshot extends TelemetrySnapshot {
-  const _TelemetrySnapshot({this.live, this.lastLiveAt, this.status,  List<Sample> weightHistory = const <Sample>[],  List<Sample> currentHistory = const <Sample>[]}): _weightHistory = weightHistory,_currentHistory = currentHistory,super._();
+  const _TelemetrySnapshot({this.live, this.lastLiveAt, this.status,  List<Sample> weightHistory = const <Sample>[]}): _weightHistory = weightHistory,super._();
   
 
 /// Last live sample (kept while stale so the UI can still show it greyed).
@@ -263,15 +261,6 @@ class _TelemetrySnapshot extends TelemetrySnapshot {
   return EqualUnmodifiableListView(_weightHistory);
 }
 
-/// Motor current over [Timing.sparklineWindow], oldest first.
- final  List<Sample> _currentHistory;
-/// Motor current over [Timing.sparklineWindow], oldest first.
-@override@JsonKey() List<Sample> get currentHistory {
-  if (_currentHistory is EqualUnmodifiableListView) return _currentHistory;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_currentHistory);
-}
-
 
 /// Create a copy of TelemetrySnapshot
 /// with the given fields replaced by the non-null parameter values.
@@ -283,18 +272,18 @@ _$TelemetrySnapshotCopyWith<_TelemetrySnapshot> get copyWith => __$TelemetrySnap
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TelemetrySnapshot&&(identical(other.live, live) || other.live == live)&&(identical(other.lastLiveAt, lastLiveAt) || other.lastLiveAt == lastLiveAt)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.weightHistory, _weightHistory)&&const DeepCollectionEquality().equals(other.currentHistory, _currentHistory));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TelemetrySnapshot&&(identical(other.live, live) || other.live == live)&&(identical(other.lastLiveAt, lastLiveAt) || other.lastLiveAt == lastLiveAt)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.weightHistory, _weightHistory));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,live,lastLiveAt,status,const DeepCollectionEquality().hash(_weightHistory),const DeepCollectionEquality().hash(_currentHistory));
+    return Object.hash(runtimeType,live,lastLiveAt,status,const DeepCollectionEquality().hash(_weightHistory));
 }
 
 @override
 String toString() {
-    return 'TelemetrySnapshot(live: $live, lastLiveAt: $lastLiveAt, status: $status, weightHistory: $weightHistory, currentHistory: $currentHistory)';
+    return 'TelemetrySnapshot(live: $live, lastLiveAt: $lastLiveAt, status: $status, weightHistory: $weightHistory)';
 }
 
 
@@ -305,7 +294,7 @@ abstract mixin class _$TelemetrySnapshotCopyWith<$Res> implements $TelemetrySnap
   factory _$TelemetrySnapshotCopyWith(_TelemetrySnapshot value, $Res Function(_TelemetrySnapshot) _then) = __$TelemetrySnapshotCopyWithImpl;
 @override @useResult
 $Res call({
- CraneLive? live, DateTime? lastLiveAt, CraneStatus? status, List<Sample> weightHistory, List<Sample> currentHistory
+ CraneLive? live, DateTime? lastLiveAt, CraneStatus? status, List<Sample> weightHistory
 });
 
 
@@ -322,13 +311,12 @@ class __$TelemetrySnapshotCopyWithImpl<$Res>
 
 /// Create a copy of TelemetrySnapshot
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? live = freezed,Object? lastLiveAt = freezed,Object? status = freezed,Object? weightHistory = null,Object? currentHistory = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? live = freezed,Object? lastLiveAt = freezed,Object? status = freezed,Object? weightHistory = null,}) {
   return _then(_TelemetrySnapshot(
 live: freezed == live ? _self.live : live // ignore: cast_nullable_to_non_nullable
 as CraneLive?,lastLiveAt: freezed == lastLiveAt ? _self.lastLiveAt : lastLiveAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as CraneStatus?,weightHistory: null == weightHistory ? _self._weightHistory : weightHistory // ignore: cast_nullable_to_non_nullable
-as List<Sample>,currentHistory: null == currentHistory ? _self._currentHistory : currentHistory // ignore: cast_nullable_to_non_nullable
 as List<Sample>,
   ));
 }

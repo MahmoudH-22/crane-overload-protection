@@ -1,6 +1,6 @@
 /**
  * @file load_cell.h
- * @brief Load cell + AD620 on A0 (analog sensor with conditioning), from milestone 1.
+ * @brief Load cell + AD620 on A1 (analog sensor with conditioning), from milestone 1.
  *
  * 64x oversampling + exponential filter; calibration (zero and slope) saved in EEPROM, so a milestone-1 calibration
  * is kept. USB commands (usb_console): t tare, c <grams> calibrate, s settings, x clear.

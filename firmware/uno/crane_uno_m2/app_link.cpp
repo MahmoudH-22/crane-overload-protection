@@ -4,12 +4,14 @@
  */
 #include "app_link.h"
 
-#include <SoftwareSerial.h>
+#include <AltSoftSerial.h>
 
 #include "commands.h"
 #include "config.h"
 #include "crane_link.h"
 #include "crane_state.h"
+#include "motor.h"
+#include "ultrasonic.h"
 
 namespace link {
 
@@ -20,7 +22,10 @@ uint32_t goodLines = 0;
 uint32_t badLines = 0;
 
 namespace {
-SoftwareSerial bt(PIN_BT_RX, PIN_BT_TX);  ///< RX = D10 (from HC-05 TXD), TX = D11 (to HC-05 RXD via divider)
+// AltSoftSerial uses Timer1 input capture, so its pins are fixed. Unlike SoftwareSerial it does not block
+// interrupts for a whole byte (~1 ms at 9600), which would lose motor encoder pulses.
+static_assert(PIN_BT_RX == 8 && PIN_BT_TX == 9, "AltSoftSerial on the Uno is fixed to RX D8 / TX D9");
+AltSoftSerial bt;  ///< RX = D8 (from HC-05 TXD), TX = D9 (to HC-05 RXD via divider)
 char rx[MAX_LINE];                        ///< line being received
 uint8_t rxLen = 0;
 
@@ -59,13 +64,19 @@ void event(const char* type, float value) {
 }
 
 void sendLive() {
-  char kg[12], mx[12];
+  char kg[12], mx[12], h[12] = "", us[12] = "";
   char body[MAX_LINE];
   fmt(crane::kg, kg);
   fmt(crane::maxKg, mx, 2);
-  // L,t,kg,max,h,a,top,st,mode,src,us,obs  (h, a, us empty until those sensors are wired)
-  snprintf(body, sizeof body, "L,%lu,%s,%s,,,%d,%s,REMOTE,NONE,,0", millis(), kg, mx, crane::top ? 1 : 0,
-           crane::stateName());
+#if HAS_ENCODER
+  fmt(crane::heightMm(), h, 1);
+#endif
+#if HAS_ULTRASONIC
+  if (!isnan(ultrasonic::distanceMm())) fmt(ultrasonic::distanceMm(), us, 1);
+#endif
+  // L,t,kg,max,h,a,top,st,mode,src,us,obs  (empty = not fitted / no value -> null in the app; a not wired yet)
+  snprintf(body, sizeof body, "L,%lu,%s,%s,%s,,%d,%s,REMOTE,%s,%s,%d", millis(), kg, mx, h, crane::top ? 1 : 0,
+           crane::stateName(), motor::sourceName(), us, ultrasonic::obstacle() ? 1 : 0);
   send(body);
 }
 

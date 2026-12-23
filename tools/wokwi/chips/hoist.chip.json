@@ -1,0 +1,8 @@
+{
+  "name": "GA25-370 hoist + encoder",
+  "author": "Crane Overload",
+  "pins": ["M1", "M2", "LS_COM", "LS_NC", "", "", "ENC_B", "ENC_A", "GND", "VCC"],
+  "controls": [
+    { "id": "jam", "label": "Jam the drum (0 = free, 1 = jammed)", "type": "range", "min": 0, "max": 1, "step": 1 }
+  ]
+}

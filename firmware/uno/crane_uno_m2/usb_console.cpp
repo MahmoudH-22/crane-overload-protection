@@ -7,6 +7,8 @@
 #include "app_link.h"
 #include "crane_state.h"
 #include "load_cell.h"
+#include "motor.h"
+#include "ultrasonic.h"
 
 namespace usb_console {
 
@@ -46,6 +48,18 @@ void printStatus() {
   Serial.print(crane::top ? F("TOP  ") : F("clear"));
   Serial.print(F("  st "));
   Serial.print(crane::stateName());
+  Serial.print(F("  pwm "));
+  Serial.print(motor::pwm());
+#if HAS_ENCODER
+  Serial.print(F("  h "));
+  Serial.print(crane::heightMm(), 1);
+#endif
+#if HAS_ULTRASONIC
+  Serial.print(F("  us "));
+  if (isnan(ultrasonic::distanceMm())) Serial.print(F("--"));
+  else Serial.print(ultrasonic::distanceMm(), 0);
+  Serial.print(ultrasonic::obstacle() ? F(" OBJECT") : F(" clear"));
+#endif
   Serial.print(F("  link ok/bad "));
   Serial.print(link::goodLines);
   Serial.print('/');

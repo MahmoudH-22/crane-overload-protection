@@ -1,0 +1,5 @@
+{
+  "name": "L298N",
+  "author": "Crane Overload",
+  "pins": ["IN1", "IN2", "ENA", "GND", "5V", "12V", "OUT2", "OUT1"]
+}

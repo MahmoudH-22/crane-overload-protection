@@ -1,0 +1,8 @@
+{
+  "name": "HC-SR04 under the basket",
+  "author": "Crane Overload",
+  "pins": ["VCC", "TRIG", "ECHO", "GND", "ENC_B", "ENC_A"],
+  "controls": [
+    { "id": "objectMm", "label": "Object under the load, height (mm, 0 = none)", "type": "range", "min": 0, "max": 300, "step": 5 }
+  ]
+}

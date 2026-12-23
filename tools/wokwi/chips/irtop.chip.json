@@ -1,0 +1,8 @@
+{
+  "name": "IR top sensor FC-51",
+  "author": "Crane Overload",
+  "pins": ["VCC", "GND", "OUT", "", "ENC_B", "ENC_A"],
+  "controls": [
+    { "id": "tripMm", "label": "Trips when the hook is above (mm)", "type": "range", "min": 300, "max": 352, "step": 1 }
+  ]
+}

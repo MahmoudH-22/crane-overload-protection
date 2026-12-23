@@ -32,7 +32,7 @@ Calibration cal;
 float filtered = 0;  ///< smoothed ADC counts
 
 /**
- * Reads A0 OVERSAMPLE times and returns the average.
+ * Reads PIN_LOAD (A1) OVERSAMPLE times and returns the average.
  * @return Average ADC counts (0..1023, fractional).
  */
 float readCountsAveraged() {
@@ -42,7 +42,7 @@ float readCountsAveraged() {
 }
 
 /**
- * Converts ADC counts to volts at A0.
+ * Converts ADC counts to volts at the load cell pin.
  * @param counts ADC counts.
  * @return Volts.
  */

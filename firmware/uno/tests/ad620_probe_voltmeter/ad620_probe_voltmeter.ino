@@ -2,18 +2,19 @@
  * @file ad620_probe_voltmeter.ino
  * @brief Uses the Uno's analog pins as a 6-channel voltmeter (0-5 V) to debug the AD620 load cell circuit.
  *
- * Keep A0 on the filter output as before, and add jumper wires:
- *   A1 -> AD620 pin 6 (OUT, before the 16 k resistor)   expect 1.1-2.1 V
+ * Keep A1 on the filter output as before (full-crane pin map), and add jumper wires:
+ *   A0 -> AD620 pin 6 (OUT, before the 16 k resistor)   expect 1.1-2.1 V
  *   A2 -> AD620 pin 5 (REF)                             expect 1.56 V
  *   A3 -> LM358 pin 3 (divider middle)                  expect 1.56 V
  *   A4 -> AD620 pin 3 (green, S+)                       expect 2.5 V
  *   A5 -> AD620 pin 2 (white, S-)                       expect 2.5 V
+ * Bench use only: in the full crane A0 / A3 / A4 / A5 carry the ACS712, E-stop sense and I2C, so unplug those first.
  * Never connect an analog pin to anything above 5 V (e.g. the 12 V motor supply).
  * Serial Monitor at 115200 baud.
  */
 
-const uint8_t PINS[] = {A0, A1, A2, A3, A4, A5};
-const char *const NAMES[] = {"A0 filter out", "A1 AD620 p6 OUT", "A2 AD620 p5 REF", "A3 LM358 p3 div", "A4 AD620 p3 S+", "A5 AD620 p2 S-"};
+const uint8_t PINS[] = {A1, A0, A2, A3, A4, A5};
+const char *const NAMES[] = {"A1 filter out", "A0 AD620 p6 OUT", "A2 AD620 p5 REF", "A3 LM358 p3 div", "A4 AD620 p3 S+", "A5 AD620 p2 S-"};
 const float EXPECT_LO[] = {1.0, 1.0, 1.45, 1.45, 2.3, 2.3};
 const float EXPECT_HI[] = {2.2, 2.2, 1.65, 1.65, 2.7, 2.7};
 const uint8_t N_PINS = 6;
@@ -38,7 +39,7 @@ float readVolts(uint8_t pin) {
 void setup() {
   Serial.begin(115200);
   Serial.println(F("\nAD620 circuit probe (Uno as a voltmeter)"));
-  Serial.println(F("A0 filter out | A1 AD620 p6 | A2 AD620 p5 REF | A3 LM358 p3 | A4 AD620 p3 green | A5 AD620 p2 white"));
+  Serial.println(F("A1 filter out | A0 AD620 p6 | A2 AD620 p5 REF | A3 LM358 p3 | A4 AD620 p3 green | A5 AD620 p2 white"));
 }
 
 /**

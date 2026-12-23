@@ -107,7 +107,7 @@ void main() {
 
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
     await tester.pump();
-    expect(find.text('not fitted'), findsWidgets, reason: 'ultrasonic and current cards');
+    expect(find.text('not fitted'), findsWidgets, reason: 'ultrasonic card');
 
     // TARE works from the app.
     await tester.scrollUntilVisible(find.text('TARE'), 200, scrollable: find.byType(Scrollable).first);

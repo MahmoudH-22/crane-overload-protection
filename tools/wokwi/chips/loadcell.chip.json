@@ -1,0 +1,8 @@
+{
+  "name": "Load cell + AD620 + LM358",
+  "author": "Crane Overload",
+  "pins": ["VCC", "GND", "", "OUT"],
+  "controls": [
+    { "id": "kg", "label": "Weight in the basket (kg)", "type": "range", "min": 0, "max": 2.5, "step": 0.01 }
+  ]
+}

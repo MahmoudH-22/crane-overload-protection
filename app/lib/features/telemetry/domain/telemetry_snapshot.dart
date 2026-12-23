@@ -34,9 +34,6 @@ abstract class TelemetrySnapshot with _$TelemetrySnapshot {
 
     /// Weight over [Timing.chartWindow], oldest first.
     @Default(<Sample>[]) List<Sample> weightHistory,
-
-    /// Motor current over [Timing.sparklineWindow], oldest first.
-    @Default(<Sample>[]) List<Sample> currentHistory,
   }) = _TelemetrySnapshot;
 
   const TelemetrySnapshot._();
@@ -46,9 +43,6 @@ abstract class TelemetrySnapshot with _$TelemetrySnapshot {
     live: sample,
     lastLiveAt: at,
     weightHistory: appendWindowed(weightHistory, Sample(at, sample.kg), Timing.chartWindow),
-    currentHistory: sample.amps == null
-        ? currentHistory
-        : appendWindowed(currentHistory, Sample(at, sample.amps!), Timing.sparklineWindow),
   );
 }
 

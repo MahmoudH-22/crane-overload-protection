@@ -1,5 +1,11 @@
 # Crane Overload: motor drive (printed parts)
 
+**Controller board:** print `10_board_spacers.stl` once (PETG, 3 walls, 100 % infill, no supports, as placed): 5 board spacers
+(Ø8 × 10), 5 L298N spacers (Ø7 × 8, with a cut-out for jumper W12) and 5 insulating washers (Ø9 × 1.2). Each kind is 4 + 1 spare.
+Mounting: page 3 of `hardware/crane_controller/one_side/mirrored-board.pdf`. Made by `source/make_board_spacers.py`.
+
+**Option C (ball bearing at the drum end) replaces parts 07 and 08: see `README-option-C.md`.**
+
 For the **25GA370, 12 V, 45 : 1 (130 RPM)** motor with encoder. Material **PETG**, no supports. Every file is already turned the right way for printing.
 
 | File | Print | On the bed | Settings |
